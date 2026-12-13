@@ -76,8 +76,8 @@ def official_images(url):
         if img is not None and min(img.shape[:2])>=120:yield name,img,u
         else:errors.append([u,"image decode failed or too small"])
 def crop_candidates(img):
-    yield img
     h,w=img.shape[:2]
+    yield img,(0,0,w,h)
     # Find card rectangles separated by light gutters. Also try common grid layouts.
     gray=cv2.cvtColor(img,cv2.COLOR_BGR2GRAY)
     for threshold in (235,245,250):
@@ -87,7 +87,7 @@ def crop_candidates(img):
         for c in contours:
             x,y,cw,ch=cv2.boundingRect(c)
             if cw>=80 and ch>=100 and .58<cw/ch<.82 and cw<w*.8 and ch<h*.95:
-                yield img[y:y+ch,x:x+cw]
+                yield img[y:y+ch,x:x+cw],(x,y,cw,ch)
     for cols,rows in ((3,2),(5,1),(2,2),(3,1),(2,1),(4,2),(5,2)):
         for fx,fy,bottom in ((0,0,0),(.02,.02,.08),(.02,.02,.03)):
             left=int(w*fx);top=int(h*fy);ww=w-2*left;hh=h-top-int(h*bottom)
@@ -96,7 +96,7 @@ def crop_candidates(img):
                     a=left+round(x*ww/cols);b=top+round(y*hh/rows)
                     c=left+round((x+1)*ww/cols);d=top+round((y+1)*hh/rows)
                     if .56<(c-a)/(d-b)<.85:
-                        yield img[b:d,a:c]
+                        yield img[b:d,a:c],(a,b,c-a,d-b)
 def descriptor(img):
     # Interior image and footer both contribute; compare normalized low-res colour.
     img=cv2.resize(img,(32,32),interpolation=cv2.INTER_AREA).astype(np.float32)
@@ -105,7 +105,7 @@ def descriptor(img):
 def atlas():
     html=Path("index.html").read_text()
     sizes=json.loads(re.search(r"const sizes=(\[\[.*?\]\]);",html).group(1))
-    ids=[];features=[]
+    ids=[];features=[];dimensions={}
     for sheet,arr in enumerate(sizes):
         im=cv2.imread(f"p50/{sheet}.jpg")
         if im is None:raise RuntimeError(f"missing sheet {sheet}")
@@ -119,8 +119,9 @@ def atlas():
             assert crop.shape[:2]==(h,w)
             ids.append((4472 if sheet==112 else sheet*40)+cell)
             features.append(descriptor(crop))
+            dimensions[ids[-1]]=(w,h)
     assert len(ids)==len(set(ids))==4504
-    return ids,np.stack(features)
+    return ids,np.stack(features),dimensions
 def self_test():
     assert label("〖予約商品〗2026年12月月間ランダム生写真5枚セット/フォルテシモ")=="2026年12月/フォルテシモ"
     rng=np.random.default_rng(51)
@@ -130,7 +131,7 @@ def self_test():
     return True
 def main():
     tested=self_test()
-    ids,matrix=atlas()
+    ids,matrix,dimensions=atlas()
     # Fail early with actionable diagnostics before scanning the entire catalog.
     probe=list(official_images(BASE+"/product/16399"))
     print("probe",[(n,im.shape,u) for n,im,u in probe],flush=True)
@@ -140,22 +141,27 @@ def main():
     products=catalog()
     print("products",len(products),flush=True)
     matches=collections.defaultdict(dict)
-    sources={}
+    sources={}; hd_candidates={}
     image_count=0
     for p in products:
         for name,img,u in official_images(p):
             image_count+=1
             crops=list(crop_candidates(img))
-            vectors=np.stack([descriptor(c) for c in crops])
+            vectors=np.stack([descriptor(c) for c,rect in crops])
             scores=matrix@vectors.T
             # Only highly similar candidates; retain competing series for ambiguity check.
             for i in np.where(scores.max(axis=1)>=.90)[0]:
-                score=float(scores[i].max())
+                best=int(scores[i].argmax())
+                score=float(scores[i,best])
+                rect=crops[best][1]
+                col=scores[:,best].copy();col[i]=-1
+                other=float(col.max())
                 if score>matches[ids[i]].get(name,0):
                     matches[ids[i]][name]=score
                     sources[(ids[i],name)]=[p,u]
+                    hd_candidates[(ids[i],name)]=(u,rect,other)
         if image_count and image_count%100==0:print("images",image_count,flush=True)
-    labels={}; evidence={}
+    labels={}; evidence={}; hd={}
     for i,options in matches.items():
         ranked=sorted(options.items(),key=lambda x:-x[1])
         name,score=ranked[0]
@@ -163,9 +169,14 @@ def main():
         if score>=.985 and score-second>=.035:
             labels[str(i)]=name
             evidence[str(i)]={"score":score,"runner_up":second,"source":sources[(i,name)]}
-    report={"self_test":tested,"total":len(ids),"products":len(products),"images":image_count,"matched":len(labels),"unmatched":len(ids)-len(labels),"threshold":.985,"margin":.035,"errors":errors,"evidence":evidence,"accuracy":"Not measured against independently labelled real photographs"}
+            u,rect,other=hd_candidates[(i,name)]
+            x,y,w,h=rect; ow,oh=dimensions[i]
+            if score>=.992 and score-other>=.012 and w>=ow and h>=oh and w*h>=ow*oh*1.25 and abs((w/h)/(ow/oh)-1)<=.035:
+                hd[str(i)]={"url":u,"rect":rect}
+                evidence[str(i)]["hd"]={"rect":rect,"other_atlas_score":other}
+    report={"self_test":tested,"total":len(ids),"products":len(products),"images":image_count,"matched":len(labels),"hd":len(hd),"unmatched":len(ids)-len(labels),"threshold":.985,"margin":.035,"errors":errors,"evidence":evidence,"accuracy":"Not measured against independently labelled real photographs"}
     Path("photo-match-report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2))
-    Path("p50/labels.candidate.json").write_text(json.dumps({"labels":labels},ensure_ascii=False)+"\n")
+    Path("p50/labels.candidate.json").write_text(json.dumps({"labels":labels,"hd":hd},ensure_ascii=False)+"\n")
     print({k:v for k,v in report.items() if k not in ("evidence","errors")},flush=True)
     if not products or not image_count:raise RuntimeError("No official images acquired")
 if __name__=="__main__":main()

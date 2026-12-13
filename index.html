@@ -733,7 +733,7 @@ html.dark{--fav-bg:#362e43;--fav-line:#6a5b7b;--fav-check:#b59bce}
 <dialog id="photoViewer" aria-label="写真だけ表示"><button id="photoExit" type="button" autofocus>閉じる ×</button>
 <span id="photoHint">写真をタップして拡大</span>
 <button id="photoZoom" type="button" hidden aria-label="拡大表示を閉じる"><canvas></canvas><span id="photoCaption" hidden></span></button></dialog>
-<header><div class="wrap"><div class="app-title-row"><h1>乃木坂46 生写真管理</h1><span class="app-version">ver.52</span></div><p>開封結果を記録して、封入構成・メンバー頻度・同時封入・パック間の類似度を分析。</p></div></header>
+<header><div class="wrap"><div class="app-title-row"><h1>乃木坂46 生写真管理</h1><span class="app-version">ver.53</span></div><p>開封結果を記録して、封入構成・メンバー頻度・同時封入・パック間の類似度を分析。</p></div></header>
 <div class="wrap">
 <nav>
 <button class="active" data-tab="inventory">所持生写真一覧</button><button data-tab="record">開封記録</button><button data-tab="overview">全体分析</button><button data-tab="members">メンバー分析</button><button data-tab="pairs">同時封入分析</button><button data-tab="cover">表紙メンバー分析</button><button data-tab="packs">パック比較</button><button data-tab="settings">設定・データ</button>
@@ -1168,7 +1168,31 @@ renderSeriesOrderSettings();
    syncTheme();
    try{localStorage.setItem('nogiPhotoTheme',dark?'dark':'light');}catch{}
  };
- let selected, selectedId=null, photoLabels=null, labelRequest=null;
+ let selected, selectedId=null, photoLabels=null, photoHD={}, labelRequest=null, zoomToken=0, hdRequest=null;
+ const zoomCanvas=zoom.querySelector('canvas');
+ function loadHighResolution(){
+   const id=selectedId, token=zoomToken, data=photoHD[id];
+   if(!data||zoom.hidden||hdRequest===token)return;
+   const r=data.rect;
+   if(!Array.isArray(r)||r.length!==4||!r.every(Number.isInteger)||r[0]<0||r[1]<0||r[2]<=0||r[3]<=0)return;
+   let url;
+   try{url=new URL(data.url);if(url.protocol!=='https:'||url.hostname!=='cdn.nogizaka46shop.com'||!url.pathname.startsWith('/res/nogizaka46/'))return;}catch{return;}
+   hdRequest=token;
+   const img=new Image();
+   img.onload=()=>{
+     if(token!==zoomToken||selectedId!==id||zoom.hidden)return;
+     const [x,y,w,h]=r;
+     if(x+w>img.naturalWidth||y+h>img.naturalHeight||w<zoomCanvas.width||h<zoomCanvas.height||w*h<zoomCanvas.width*zoomCanvas.height*1.25)return;
+     const ratio=zoomCanvas.width/zoomCanvas.height;
+     if(Math.abs(w/h/ratio-1)>.035)return;
+     const scale=Math.min(1,1600/Math.max(w,h));
+     const next=document.createElement('canvas');next.width=Math.round(w*scale);next.height=Math.round(h*scale);
+     try{next.getContext('2d').drawImage(img,x,y,w,h,0,0,next.width,next.height);}catch{return;}
+     zoomCanvas.width=next.width;zoomCanvas.height=next.height;
+     zoomCanvas.getContext('2d').drawImage(next,0,0);
+   };
+   img.src=url.href;
+ }
  const caption=document.getElementById("photoCaption");
  function updateCaption(){
    const label=photoLabels?.[selectedId];
@@ -1177,10 +1201,12 @@ renderSeriesOrderSettings();
  }
  function loadLabels(){
    if(photoLabels||labelRequest)return;
-   labelRequest=fetch("p50/labels.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw Error("labels");return r.json();}).then(data=>{photoLabels=data.labels||{};if(!zoom.hidden)updateCaption();}).catch(()=>{}).finally(()=>{labelRequest=null;});
+   const read=url=>fetch(url,{cache:"no-cache"}).then(r=>{if(!r.ok)throw Error("labels");return r.json();});
+   labelRequest=read("https://raw.githubusercontent.com/yuta0626/nogizaka-photo-analyzer/main/p50/labels.json")
+     .catch(()=>read("p50/labels.json")).then(data=>{photoLabels=data.labels||{};photoHD=data.hd||{};if(!zoom.hidden){updateCaption();loadHighResolution();}}).catch(()=>{}).finally(()=>{labelRequest=null;});
  }
  function dismissZoom(){
-   selectedId=null;updateCaption();
+   zoomToken++;hdRequest=null;selectedId=null;updateCaption();
    zoom.hidden=true;
    layer.inert=false;
    exit.inert=false;
@@ -1189,13 +1215,13 @@ renderSeriesOrderSettings();
  }
  function enlarge(photo){
    // Snapshot the visible face so that later flips cannot change the enlarged image.
-   selected=photo;selectedId=photo.dataset.photo;updateCaption();loadLabels();
+   zoomToken++;hdRequest=null;selected=photo;selectedId=photo.dataset.photo;updateCaption();loadLabels();
    const copy=zoom.querySelector('canvas');
    copy.width=photo.width;copy.height=photo.height;
    copy.getContext('2d').drawImage(photo,0,0);
    copy.style.width=2*parseFloat(photo.style.width)+'px';
    layer.inert=true;exit.inert=true;
-   zoom.hidden=false;zoom.focus({preventScroll:true});
+   zoom.hidden=false;loadHighResolution();zoom.focus({preventScroll:true});
  }
  document.getElementById('showPhotos').onclick=()=>{
    layer.removeAttribute('aria-hidden');
