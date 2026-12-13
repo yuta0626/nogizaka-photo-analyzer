@@ -659,6 +659,7 @@ html:has(#photoViewer[open]){overflow:hidden}
 #photoViewer #photoLayer canvas{pointer-events:auto;cursor:zoom-in;touch-action:manipulation}
 #photoViewer #photoLayer canvas:focus-visible{outline:3px solid #f6d28a}
 #photoExit{position:absolute;top:max(12px,env(safe-area-inset-top));right:12px;z-index:2;min-height:40px;padding:6px 14px;border-radius:24px;border:1px solid #ffffff80;background:#22182cd9;color:white;cursor:pointer}
+#photoMotion{position:absolute;top:max(12px,env(safe-area-inset-top));right:100px;z-index:2;min-height:40px;max-width:calc(100% - 115px);padding:6px 12px;border-radius:24px;border:1px solid #ffffff80;background:#22182cd9;color:white;cursor:pointer;font-size:13px;white-space:normal}
 #photoZoom{position:absolute;inset:0;z-index:3;width:100%;height:100%;padding:0;border:0;background:#110d1b66;cursor:zoom-out}
 #photoZoom canvas{max-width:92vw;max-height:88vh;object-fit:contain;vertical-align:middle;border-radius:6px;box-shadow:0 8px 32px #0009}
 #photoZoom:not([hidden]){display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:12px;box-sizing:border-box}
@@ -666,7 +667,7 @@ html:has(#photoViewer[open]){overflow:hidden}
 #photoCaption{color:white;font-size:clamp(13px,2.5vw,18px);line-height:1.4;text-align:center;max-width:92vw;overflow-wrap:anywhere;text-shadow:0 1px 5px #000}
 #photoCaption[hidden]{display:none}
 #photoZoom:focus-visible{outline-offset:-4px}
-#photoViewer:has(#photoZoom:not([hidden])) :is(#photoExit,#photoHint){visibility:hidden}
+#photoViewer:has(#photoZoom:not([hidden])) :is(#photoExit,#photoHint,#photoMotion){visibility:hidden}
 .dark input::placeholder,.dark textarea::placeholder{color:#a79bb5}
 html.dark{color-scheme:dark;--bg:#131119;--ink:#f4effa;--muted:#c6bed2;--line:#494053;--card:#211d2a;--accent:#d6b5fa;--accent2:#40304f;--good:#8eddb3;--warn:#f7cd80;--bad:#ffabb8}
 .dark body{background:linear-gradient(#21192c,var(--bg) 360px)}
@@ -730,10 +731,10 @@ html.dark{--fav-bg:#362e43;--fav-line:#6a5b7b;--fav-check:#b59bce}
 </head>
 <body>
 <div id="photoLayer" hidden aria-hidden="true"></div>
-<dialog id="photoViewer" aria-label="写真だけ表示"><button id="photoExit" type="button" autofocus>閉じる ×</button>
+<dialog id="photoViewer" aria-label="写真だけ表示"><button id="photoExit" type="button" autofocus>閉じる ×</button><button id="photoMotion" type="button">横スクロール</button>
 <span id="photoHint">写真をタップして拡大</span>
 <button id="photoZoom" type="button" hidden aria-label="拡大表示を閉じる"><canvas></canvas><span id="photoCaption" hidden></span></button></dialog>
-<header><div class="wrap"><div class="app-title-row"><h1>乃木坂46 生写真管理</h1><span class="app-version">ver.53</span></div><p>開封結果を記録して、封入構成・メンバー頻度・同時封入・パック間の類似度を分析。</p></div></header>
+<header><div class="wrap"><div class="app-title-row"><h1>乃木坂46 生写真管理</h1><span class="app-version">ver.54</span></div><p>開封結果を記録して、封入構成・メンバー頻度・同時封入・パック間の類似度を分析。</p></div></header>
 <div class="wrap">
 <nav>
 <button class="active" data-tab="inventory">所持生写真一覧</button><button data-tab="record">開封記録</button><button data-tab="overview">全体分析</button><button data-tab="members">メンバー分析</button><button data-tab="pairs">同時封入分析</button><button data-tab="cover">表紙メンバー分析</button><button data-tab="packs">パック比較</button><button data-tab="settings">設定・データ</button>
@@ -1012,6 +1013,13 @@ renderSeriesOrderSettings();
  const key='nogiPhotoBackground.v1', reduced=matchMedia('(prefers-reduced-motion: reduce)');
  let enabled=true, frame=0, previous=0, elapsed=0, generation=0, loading=false;
  let cards=[], queue=[], sheets=[], retry=0;
+ const motionModes=['横スクロール','縦スクロール','フローティング','固定・ランダム切替','奥行きスクロール','スライドショー'];
+ const motionButton=document.getElementById('photoMotion');
+ let motion=0;
+ try{const v=Number(localStorage.getItem('nogiPhotoMotion.v1'));if(Number.isInteger(v)&&v>=0&&v<motionModes.length)motion=v;}catch{}
+ function syncMotion(){motionButton.textContent=motionModes[motion];motionButton.setAttribute('aria-label','動き方：'+motionModes[motion]+'。押して次の動き方に変更');}
+ syncMotion();
+ motionButton.onclick=e=>{e.stopPropagation();motion=(motion+1)%motionModes.length;syncMotion();try{localStorage.setItem('nogiPhotoMotion.v1',String(motion));}catch{}reset();};
  try{
    const saved=JSON.parse(localStorage.getItem(key));
    if(saved){enabled=saved.on!==false;if(Number.isFinite(saved.density))range.value=saved.density;}
@@ -1059,7 +1067,7 @@ renderSeriesOrderSettings();
  }
  function place(c,angle){
    c.angle=angle;
-   c.el.style.transform='translate3d('+c.x+'px,'+c.y+'px,0) translate(-50%,-50%) rotate('+c.tilt+'deg) perspective(950px) rotateY('+angle+'deg)';
+   c.el.style.transform='translate3d('+c.x+'px,'+c.y+'px,0) translate(-50%,-50%) rotate('+c.tilt+'deg) perspective(950px) rotateY('+angle+'deg)'+(c.depth!=null?' scale('+(.42+c.depth*.83)+')':'');
  }
  let pageHeight=0;
  function start(){
@@ -1080,7 +1088,9 @@ renderSeriesOrderSettings();
      }
      pageHeight=h;
    }
-   while(cards.length<cols*rows){
+   const vertical=gallery&&motion===1, slide=gallery&&motion===5;
+   const target=slide?1:vertical?across*(rows+(reduced.matches?0:1)):gallery&&(motion===2||motion===3||motion===4)?across*rows:cols*rows;
+   while(cards.length<target){
      const item=take();if(!item)return;
      const maxWidth=Math.min(w*(mobile ? .81 : .41),viewport*.59,540);
      const width=maxWidth*rand(.39,.85);
@@ -1097,6 +1107,23 @@ renderSeriesOrderSettings();
        c.vx=(row%2?-1:1)*(36+row*3);
        c.phase=rand(0,Math.PI*2);c.rate=rand(.65,1.2);
        c.step=step;
+       if(motion===1){
+         const col=i%across, r=Math.floor(i/across);
+         c.x=(col+.5)*step;c.y=(r+.5)*band;c.vy=(col%2?-1:1)*(36+col*3);c.verticalStep=band;
+       }else if(motion===2){
+         c.step=0;c.x=(i%across+.5)*step;c.y=(Math.floor(i/across)+.5)*band;
+         c.vx=rand(14,30)*Math.cos(dir);c.vy=rand(14,30)*Math.sin(dir);c.bounce=true;c.tilt=rand(-12,12);
+       }else if(motion===3){
+         c.step=0;c.x=(i%across+.5)*step;c.y=(Math.floor(i/across)+.5)*band;c.fixed=true;c.tilt=0;
+       }else if(motion===4){
+         c.step=0;c.depth=reduced.matches?.65:(Math.floor(i/across)+.5)/rows;c.lane=(i%across+.5)/across-.5;
+         c.depthRate=rand(.07,.12);c.tilt=rand(-5,5);
+         c.x=w/2+c.lane*w*(.45+.55*c.depth);c.y=h*(.13+.78*c.depth);
+         c.el.style.zIndex=String(Math.floor(c.depth*100));
+       }else if(motion===5){
+         c.step=0;c.fixed=true;c.slide=true;c.x=w/2;c.y=h/2;c.tilt=0;
+         c.width=Math.min(w*.72,h*.55,640);c.due=elapsed+5;
+       }
      }
      paint(c,item);place(c,0);cards.push(c);layer.append(c.el);
    }
@@ -1107,7 +1134,18 @@ renderSeriesOrderSettings();
    previous=now;elapsed+=dt;
    const w=layer.clientWidth,h=layer.clientHeight;
    for(const c of cards){
-     if(c.step){
+     if(c.slide||c.fixed){
+       // Fixed position; only the image changes.
+     }else if(c.depth!=null){
+       c.depth+=dt*c.depthRate;
+       if(c.depth>=1){c.depth=0;const item=take();if(item)paint(c,item);}
+       c.x=w/2+c.lane*w*(.45+.55*c.depth);c.y=h*(.13+.78*c.depth);
+       c.el.style.zIndex=String(Math.floor(c.depth*100));
+     }else if(c.verticalStep){
+       c.y+=c.vy*dt;
+       if(c.y< -c.verticalStep/2)c.y+=h+c.verticalStep;
+       if(c.y>h+c.verticalStep/2)c.y-=h+c.verticalStep;
+     }else if(c.step){
        // Bounded individual drift keeps neighbouring cards from overtaking each other.
        const next=c.phase+c.rate*dt;
        c.x+=c.vx*dt+Math.min(6,c.step*.035)*(Math.sin(next)-Math.sin(c.phase));
@@ -1136,8 +1174,9 @@ renderSeriesOrderSettings();
        const t=Math.min(1,(elapsed-c.due)/1.1);
        // Swap edge-on and face the reverse side toward the viewer, keeping text readable.
        if(t>=.5&&c.next){paint(c,c.next);c.next=null;}
-       angle=90*(1-Math.cos(t*Math.PI))-(t>=.5?180:0);
-       if(t===1){c.flipping=false;c.due=elapsed+rand(3,10);}
+       if(c.slide){c.el.style.opacity=String(Math.abs(2*t-1));angle=0;}
+       else angle=90*(1-Math.cos(t*Math.PI))-(t>=.5?180:0);
+       if(t===1){c.flipping=false;c.due=elapsed+(c.slide?5:rand(3,10));}
      }
      place(c,angle);
    }
@@ -1209,7 +1248,7 @@ renderSeriesOrderSettings();
    zoomToken++;hdRequest=null;selectedId=null;updateCaption();
    zoom.hidden=true;
    layer.inert=false;
-   exit.inert=false;
+   exit.inert=false;motionButton.inert=false;
    if(viewer.open)(selected?.isConnected?selected:exit).focus({preventScroll:true});
    selected=null;
  }
@@ -1219,8 +1258,9 @@ renderSeriesOrderSettings();
    const copy=zoom.querySelector('canvas');
    copy.width=photo.width;copy.height=photo.height;
    copy.getContext('2d').drawImage(photo,0,0);
-   copy.style.width=2*parseFloat(photo.style.width)+'px';
-   layer.inert=true;exit.inert=true;
+   const current=cards.find(c=>c.el===photo);
+   copy.style.width=2*parseFloat(photo.style.width)*(current?.depth!=null?.42+current.depth*.83:1)+'px';
+   layer.inert=true;exit.inert=true;motionButton.inert=true;
    zoom.hidden=false;loadHighResolution();zoom.focus({preventScroll:true});
  }
  document.getElementById('showPhotos').onclick=()=>{
