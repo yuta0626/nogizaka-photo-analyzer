@@ -50,23 +50,31 @@ def catalog():
 def official_images(url):
     page=soup(url)
     if page is None:return
-    h=page.find("h1")
-    if not h:return
-    title=h.get_text(" ",strip=True)
-    name=label(title)
-    if not name:return
+    # The first h1 can be the shop logo. Search product heading and breadcrumb text.
+    titles=[t.get_text(" ",strip=True) for t in page.select("h1,h2,h3,[itemprop='name'],li")]
+    titles += [t.get("content","") for t in page.select("meta[property='og:title'],meta[name='twitter:title']")]
+    titles += [t.get_text(" ",strip=True) for t in page.select("title")]
+    name=next((v for t in titles if len(t)<250 and (v:=label(t))),None)
+    if not name:
+        errors.append([url,"no parsable series title"])
+        return
     urls=set()
-    for tag in page.select("img, a[href], meta[property='og:image']"):
-        for key in ("src","data-src","href","content"):
-            v=tag.get(key)
-            if not v:continue
-            u=urljoin(url,v)
-            if urlsplit(u).hostname=="cdn.nogizaka46shop.com" and "/res/nogizaka46/" in u:urls.add(u)
+    raw=str(page).replace("\\/","/")
+    for u in re.findall(r'(?:https?:)?//cdn\.nogizaka46shop\.com/res/nogizaka46/[^"\'<>\s,]+',raw):
+        urls.add(urljoin(url,u).replace("&amp;","&"))
+    for tag in page.select("img, a[href], meta[property='og:image'],source"):
+        for key in ("src","data-src","data-original","data-lazy-src","href","content","srcset","data-srcset"):
+            for v in str(tag.get(key,"")).split(","):
+                if not v.strip():continue
+                u=urljoin(url,v.strip().split()[0])
+                if urlsplit(u).hostname=="cdn.nogizaka46shop.com" and "/res/nogizaka46/" in u:urls.add(u)
+    if not urls:errors.append([url,"no image URLs",name])
     for u in sorted(urls):
         data=get(u)
         if not data:continue
         img=cv2.imdecode(np.frombuffer(data,np.uint8),cv2.IMREAD_COLOR)
         if img is not None and min(img.shape[:2])>=120:yield name,img,u
+        else:errors.append([u,"image decode failed or too small"])
 def crop_candidates(img):
     yield img
     h,w=img.shape[:2]
@@ -123,6 +131,12 @@ def self_test():
 def main():
     tested=self_test()
     ids,matrix=atlas()
+    # Fail early with actionable diagnostics before scanning the entire catalog.
+    probe=list(official_images(BASE+"/product/16399"))
+    print("probe",[(n,im.shape,u) for n,im,u in probe],flush=True)
+    if not probe:
+        print("probe errors",errors[-10:],flush=True)
+        raise RuntimeError("Known product image extraction failed")
     products=catalog()
     print("products",len(products),flush=True)
     matches=collections.defaultdict(dict)
