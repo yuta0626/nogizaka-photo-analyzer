@@ -1,0 +1,41 @@
+name: Photo series matching
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/photo-labels.yml'
+      - 'tools/match_photos.py'
+permissions:
+  contents: write
+concurrency:
+  group: photo-series-matching
+  cancel-in-progress: false
+jobs:
+  match:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install requests beautifulsoup4 numpy opencv-python-headless
+      - run: python -m py_compile tools/match_photos.py
+      - run: python tools/match_photos.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: photo-match-report
+          path: |
+            photo-match-report.json
+            p50/labels.candidate.json
+      - name: Publish verified candidates
+        if: success()
+        run: |
+          python -c 'import json; d=json.load(open("photo-match-report.json")); assert d["self_test"] and d["matched"]>0'
+          mv p50/labels.candidate.json p50/labels.json
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add p50/labels.json
+          git diff --cached --quiet || git commit -m 'Update high-confidence photo series labels'
+          git push
