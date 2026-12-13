@@ -634,10 +634,11 @@ table th,.inventory-table th,.inventory-table thead .member-col{background:#eee8
 @media(hover:hover){nav button:not(.active):hover,.series-tab:not(.active):hover{background:#f0e9f6;border-color:#c8b8d1}.btn:not(:disabled):hover{filter:brightness(1.06)}}
 @media(max-width:720px){nav{background:#f8f5f3f7}.inventory-series-bar{background:#fffefa!important}#inventoryList .inventory-table thead th{background:#eee8f2!important}}
 
+.app-title-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.app-version{flex-shrink:0;color:#e5d4b1;font-size:12px;font-weight:500;letter-spacing:.04em;white-space:nowrap}@media(max-width:600px){.app-version{font-size:10px}}
 </style>
 </head>
 <body>
-<header><div class="wrap"><h1>乃木坂46 生写真管理</h1><p>開封結果を記録して、封入構成・メンバー頻度・同時封入・パック間の類似度を分析。</p></div></header>
+<header><div class="wrap"><div class="app-title-row"><h1>乃木坂46 生写真管理</h1><span class="app-version">ver.43</span></div><p>開封結果を記録して、封入構成・メンバー頻度・同時封入・パック間の類似度を分析。</p></div></header>
 <div class="wrap">
 <nav>
 <button class="active" data-tab="inventory">所持生写真一覧</button><button data-tab="record">開封記録</button><button data-tab="overview">全体分析</button><button data-tab="members">メンバー分析</button><button data-tab="pairs">同時封入分析</button><button data-tab="cover">表紙メンバー分析</button><button data-tab="packs">パック比較</button><button data-tab="settings">設定・データ</button>
