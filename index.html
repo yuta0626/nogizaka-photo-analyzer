@@ -639,7 +639,7 @@ table th,.inventory-table th,.inventory-table thead .member-col{background:#eee8
 /* ver.44 */
 body.photos-on{isolation:isolate}
 #photoLayer{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:-1}
-#photoLayer canvas{position:absolute;left:0;top:0;will-change:transform}
+#photoLayer canvas{border:1px solid rgba(255,255,255,.65);border-radius:5px;box-shadow:0 2px 5px #0003;position:absolute;left:0;top:0;will-change:transform}
 .photos-on .panel>.card{background:rgba(255,254,250,.58)}
 .photos-on #inventoryList .inventory-table-wrap,.photos-on #inventoryList table{background:transparent!important}
 .photos-on #inventoryList tbody td[data-pose]{background:rgba(255,254,250,.36)!important}
@@ -649,11 +649,20 @@ body.photos-on{isolation:isolate}
 #photoDensity{width:clamp(90px,29vw,180px);padding:0;accent-color:#63437e;min-height:32px}
 #photoPercent{min-width:4ch;font-variant-numeric:tabular-nums}
 @media print{#photoLayer{display:none}}
+
+#photoViewer{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;padding:0;overflow:hidden;background:radial-gradient(ellipse at top,#483451,#1d1528);cursor:pointer}
+#photoViewer::backdrop{background:#1d1528}
+#photoViewer #photoLayer{z-index:0}
+#photoViewer button{position:absolute;z-index:1;bottom:max(24px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);white-space:nowrap;background:#22182cdd;color:white;border:1px solid #ffffff66;border-radius:24px;padding:10px 18px;font-size:14px;animation:photoHint 500ms 3s forwards}
+#photoViewer button{outline:none}
+@keyframes photoHint{to{opacity:0}}
+html:has(#photoViewer[open]){overflow:hidden}
 </style>
 </head>
 <body>
 <div id="photoLayer" hidden aria-hidden="true"></div>
-<header><div class="wrap"><div class="app-title-row"><h1>乃木坂46 生写真管理</h1><span class="app-version">ver.44</span></div><p>開封結果を記録して、封入構成・メンバー頻度・同時封入・パック間の類似度を分析。</p></div></header>
+<dialog id="photoViewer" aria-label="写真だけ表示"><button type="button" autofocus>画面をタップ・クリックして戻る</button></dialog>
+<header><div class="wrap"><div class="app-title-row"><h1>乃木坂46 生写真管理</h1><span class="app-version">ver.45</span></div><p>開封結果を記録して、封入構成・メンバー頻度・同時封入・パック間の類似度を分析。</p></div></header>
 <div class="wrap">
 <nav>
 <button class="active" data-tab="inventory">所持生写真一覧</button><button data-tab="record">開封記録</button><button data-tab="overview">全体分析</button><button data-tab="members">メンバー分析</button><button data-tab="pairs">同時封入分析</button><button data-tab="cover">表紙メンバー分析</button><button data-tab="packs">パック比較</button><button data-tab="settings">設定・データ</button>
@@ -701,7 +710,8 @@ body.photos-on{isolation:isolate}
 </section>
 <section class="panel" id="settings"><div class="card"><div class="panel-heading"><h2>設定・データ</h2><button type="button" class="btn secondary undo-button" data-undo>↶ 1つ戻る</button></div><p class="muted">誤操作した場合は、変更を1段階戻せます。</p>
 <div class="photo-options"><button class="btn secondary" type="button" id="photoSwitch" aria-pressed="true">背景写真：ON</button>
-<label>写真の濃さ <input id="photoDensity" type="range" min="0" max="60" value="32"><output id="photoPercent" for="photoDensity">32%</output></label></div></div>
+<label>写真の濃さ <input id="photoDensity" type="range" min="0" max="60" value="32"><output id="photoPercent" for="photoDensity">32%</output></label>
+<button class="btn" id="showPhotos" type="button" aria-haspopup="dialog">写真だけ表示</button></div></div>
 <div class="card" style="background:#faf9ff;margin:12px 0"><h2>シリーズ管理</h2><div class="row"><button class="btn danger" id="deleteSeries">選択中のシリーズを削除</button></div><div class="row" style="margin-top:10px"><div class="field"><label for="editSeriesName">選択中のシリーズ名を編集</label><input id="editSeriesName" placeholder="新しいシリーズ名" /></div><button class="btn secondary" id="renameSeries">シリーズ名を保存</button></div><div class="row" style="margin-top:10px"><div class="field"><label for="newSeriesName">新しいシリーズ名</label><input id="newSeriesName" placeholder="例：2026 Halloween" /></div><button class="btn" id="addSeries">新規シリーズを追加</button></div><p class="muted" style="margin-bottom:0">シリーズ名は自由に設定できます。シリーズの選択と開封結果の表示／非表示は「開封記録」タブで行います。非表示にしても記録は削除されず、分析・所持枚数には反映されます。</p></div>
 <div class="card"><h2>シリーズの表示順</h2><p class="muted">ここで順番を変更すると、所持生写真一覧や設定・データ内のシリーズ選択プルダウンに反映されます。開封記録のシリーズ順も同じ順番になります。データや記録内容は変更されません。</p><div class="row"><div class="field"><label for="seriesOrderSelect">並び替えるシリーズ</label><select id="seriesOrderSelect"></select></div><button type="button" class="btn secondary" id="moveSeriesUp">↑ 上へ</button><button type="button" class="btn secondary" id="moveSeriesDown">↓ 下へ</button></div><p class="muted" id="seriesOrderHint" style="margin-bottom:0">シリーズを選び、上下ボタンで順番を変更してください。</p></div><div class="card"><h2>シリーズごとのメンバー設定</h2><p class="muted">シリーズを選んで、そのシリーズで登場するメンバーを1行に1人ずつ設定します。開封記録のメンバー選択肢と所持生写真一覧に反映されます。お気に入りに設定したメンバーは、開封記録のメンバー欄が黄色で表示されます。</p><div class="row"><div class="field"><label for="memberSeries">シリーズ</label><select id="memberSeries"></select></div></div><textarea id="seriesMemberNames" style="margin-top:10px" placeholder="1行に1人ずつ入力"></textarea><div class="row" style="margin-top:10px"><button class="btn" id="saveSeriesMembers">このシリーズのメンバーを保存</button><button class="btn secondary" id="resetSeriesMembers">全メンバー設定に戻す</button></div></div><div class="card"><h2>お気に入りメンバー設定（全シリーズ共通）</h2><p class="muted">お気に入りはシリーズ共通です。ここで選択すると、開封記録のメンバー欄が色付きになり、所持生写真一覧のお気に入り表示・絞り込みにも反映されます。所持生写真一覧から個別に設定する必要はありません。</p><div id="favoriteMemberSettings" class="favorite-member-settings"></div></div><div class="card"><h2>全体のメンバー一覧（分析用）</h2><p class="muted">全シリーズの分析で使用するメンバー一覧です。通常はシリーズごとの設定を使ってください。</p><textarea id="memberNames"></textarea><div class="row" style="margin-top:10px"><button class="btn" id="saveMembers">分析用メンバー一覧を保存</button><button class="btn secondary" id="resetMembers">公式掲載の初期メンバーに戻す</button></div></div>
 <div class="card"><h2>データのバックアップ</h2><p class="muted">JSONで保存・復元できます。CSVは記録済みの50枚以上のデータを表計算ソフトで分析するのに便利です。</p><div class="row"><button class="btn" id="exportJson">JSONを書き出す</button><button class="btn secondary" id="exportCsv">CSVを書き出す</button><div class="field"><label>JSONファイルを読み込む</label><input type="file" id="importJson" accept=".json,application/json"></div></div></div>
@@ -926,6 +936,7 @@ renderSeriesOrderSettings();
 <script>
 (()=>{
  const layer=document.getElementById('photoLayer'), toggle=document.getElementById('photoSwitch');
+ const viewer=document.getElementById('photoViewer');
  const range=document.getElementById('photoDensity'), percent=document.getElementById('photoPercent');
  const key='nogiPhotoBackground.v1', reduced=matchMedia('(prefers-reduced-motion: reduce)');
  let enabled=true, frame=0, previous=0, elapsed=0, generation=0, loading=false;
@@ -979,10 +990,11 @@ renderSeriesOrderSettings();
    const cols=mobile?2:Math.max(3,Math.min(6,Math.round(w/340))), rows=mobile?3:2;
    while(cards.length<cols*rows){
      const item=take();if(!item)return;
-     const width=Math.min(w*.84,Math.max(mobile?160:255,w*(mobile?rand(.41,.72):rand(.19,.39))),Math.max(200,h*.68)*.7);
-     const i=cards.length,dir=rand(0,Math.PI*2),speed=rand(12,20);
+     const maxWidth=Math.min(w*(mobile ? .81 : .41),h*.59,540);
+     const width=maxWidth*rand(.39,1);
+     const i=cards.length,dir=rand(0,Math.PI*2),speed=rand(12,28);
      const c={el:document.createElement('canvas'),x:(i%cols+rand(.32,.68))*w/cols,y:(Math.floor(i/cols)+rand(.32,.68))*h/rows,
-       vx:speed*Math.cos(dir),vy:speed*Math.sin(dir),width,tilt:Math.random()<.3?0:rand(-15,15),due:elapsed+rand(2,9)};
+       bounce:i%3===0,vx:speed*Math.cos(dir),vy:speed*Math.sin(dir),width,tilt:Math.random()<.3?0:rand(-15,15),due:elapsed+rand(2,9)};
      paint(c,item);place(c,0);cards.push(c);layer.append(c.el);
    }
    if(!reduced.matches){preload();if(!frame)frame=requestAnimationFrame(tick);}
@@ -993,8 +1005,15 @@ renderSeriesOrderSettings();
    const w=layer.clientWidth,h=layer.clientHeight;
    for(const c of cards){
      c.x+=c.vx*dt;c.y+=c.vy*dt;
-     if(c.x<0||c.x>w)c.vx=c.x<0?Math.abs(c.vx):-Math.abs(c.vx);
-     if(c.y<0||c.y>h)c.vy=c.y<0?Math.abs(c.vy):-Math.abs(c.vy);
+     if(c.bounce){
+       if(c.x<0||c.x>w)c.vx=c.x<0?Math.abs(c.vx):-Math.abs(c.vx);
+       if(c.y<0||c.y>h)c.vy=c.y<0?Math.abs(c.vy):-Math.abs(c.vy);
+     }else{
+       // Cross the opposite edge only after the tilted portrait and shadow have cleared.
+       const pad=c.width*.88+8;
+       if(c.x < -pad)c.x=w+pad;else if(c.x>w+pad)c.x=-pad;
+       if(c.y < -pad)c.y=h+pad;else if(c.y>h+pad)c.y=-pad;
+     }
      let angle=0;
      if(elapsed>=c.due){
        if(!c.flipping){
@@ -1017,13 +1036,18 @@ renderSeriesOrderSettings();
    stop();generation++;loading=false;clearTimeout(retry);retry=0;cards=[];queue=[];sheets=[];layer.replaceChildren();start();
  }
  function apply(save){
-   const active=enabled&&Number(range.value)>0;
+   const active=viewer.open||(enabled&&Number(range.value)>0);
    toggle.textContent='背景写真：'+(enabled?'ON':'OFF');toggle.setAttribute('aria-pressed',String(enabled));
-   range.disabled=!enabled;percent.textContent=range.value+'%';layer.style.opacity=range.value/100;
+   range.disabled=!enabled;percent.textContent=range.value+'%';layer.style.opacity=viewer.open?1:range.value/100;
    document.body.classList.toggle('photos-on',active);
    if(layer.hidden===active){layer.hidden=!active;reset();}
    if(save)try{localStorage.setItem(key,JSON.stringify({on:enabled,density:Number(range.value)}));}catch{}
  }
+ document.getElementById('showPhotos').onclick=()=>{
+   viewer.append(layer);viewer.showModal();apply(false);
+ };
+ viewer.onclick=()=>viewer.close();
+ viewer.addEventListener('close',()=>{viewer.before(layer);apply(false);});
  toggle.onclick=()=>{enabled=!enabled;apply(true);};
  range.oninput=()=>apply(true);
  document.addEventListener('visibilitychange',()=>document.hidden?stop():start());
