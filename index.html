@@ -637,13 +637,12 @@ table th,.inventory-table th,.inventory-table thead .member-col{background:#eee8
 .app-title-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.app-version{flex-shrink:0;color:#e5d4b1;font-size:12px;font-weight:500;letter-spacing:.04em;white-space:nowrap}@media(max-width:600px){.app-version{font-size:10px}}
 
 /* ver.44 */
-body.photos-on{isolation:isolate}
-#photoLayer{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:-1}
+body.photos-on{isolation:isolate;position:relative;min-height:100vh}
+#photoLayer{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:-1}
 #photoLayer canvas{border:1px solid rgba(28,24,34,.86);border-radius:5px;box-shadow:0 2px 5px #0003;position:absolute;left:0;top:0;will-change:transform}
 .photos-on .panel>.card{background:rgba(255,254,250,.58)}
-.photos-on #inventoryList .inventory-table-wrap,.photos-on #inventoryList table{background:transparent!important}
-.photos-on #inventoryList tbody td[data-pose]{background:rgba(255,254,250,.36)!important}
-.photos-on #inventoryList tbody tr:nth-child(even) td[data-pose]{background:rgba(238,232,242,.46)!important}
+.photos-on #inventoryList table{background:#fff}
+.photos-on .tablewrap table:not(.inventory-table){background:rgba(255,254,250,.18)}
 .photo-options{display:flex;gap:10px 16px;align-items:center;flex-wrap:wrap;margin:12px 0}
 .photo-options label{display:flex;align-items:center;gap:8px;margin:0}
 #photoDensity{width:clamp(90px,29vw,180px);padding:0;accent-color:#63437e;min-height:32px}
@@ -652,7 +651,7 @@ body.photos-on{isolation:isolate}
 
 #photoViewer{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;padding:0;overflow:hidden;background:radial-gradient(ellipse at top,#483451,#1d1528);cursor:pointer}
 #photoViewer::backdrop{background:#1d1528}
-#photoViewer #photoLayer{z-index:0}
+#photoViewer #photoLayer{position:fixed;z-index:0}
 #photoViewer button{position:absolute;z-index:1;bottom:max(24px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);white-space:nowrap;background:#22182cdd;color:white;border:1px solid #ffffff66;border-radius:24px;padding:10px 18px;font-size:14px;animation:photoHint 500ms 3s forwards}
 #photoViewer button{outline:none}
 @keyframes photoHint{to{opacity:0}}
@@ -662,7 +661,7 @@ html:has(#photoViewer[open]){overflow:hidden}
 <body>
 <div id="photoLayer" hidden aria-hidden="true"></div>
 <dialog id="photoViewer" aria-label="写真だけ表示"><button type="button" autofocus>画面をタップ・クリックして戻る</button></dialog>
-<header><div class="wrap"><div class="app-title-row"><h1>乃木坂46 生写真管理</h1><span class="app-version">ver.46</span></div><p>開封結果を記録して、封入構成・メンバー頻度・同時封入・パック間の類似度を分析。</p></div></header>
+<header><div class="wrap"><div class="app-title-row"><h1>乃木坂46 生写真管理</h1><span class="app-version">ver.47</span></div><p>開封結果を記録して、封入構成・メンバー頻度・同時封入・パック間の類似度を分析。</p></div></header>
 <div class="wrap">
 <nav>
 <button class="active" data-tab="inventory">所持生写真一覧</button><button data-tab="record">開封記録</button><button data-tab="overview">全体分析</button><button data-tab="members">メンバー分析</button><button data-tab="pairs">同時封入分析</button><button data-tab="cover">表紙メンバー分析</button><button data-tab="packs">パック比較</button><button data-tab="settings">設定・データ</button>
@@ -982,19 +981,31 @@ renderSeriesOrderSettings();
    el.style.width=c.width+'px';
  }
  function place(c,angle){
+   c.angle=angle;
    c.el.style.transform='translate3d('+c.x+'px,'+c.y+'px,0) translate(-50%,-50%) rotate('+c.tilt+'deg) perspective(950px) rotateY('+angle+'deg)';
  }
+ let pageHeight=0;
  function start(){
    if(layer.hidden||document.hidden)return;
    const w=layer.clientWidth,h=layer.clientHeight,mobile=w<=700;
    const gallery=viewer.open;
    const across=Math.max(3,Math.min(9,Math.round(w/215)));
-   const rows=gallery?Math.max(2,Math.min(6,Math.round(h/(w/across*1.38)))):(mobile?3:2);
+   const viewport=Math.max(1,window.innerHeight);
+   const rows=gallery?Math.max(2,Math.min(6,Math.round(h/(w/across*1.38)))):
+     Math.min(mobile?30:12,Math.max(mobile?3:2,Math.round(h/viewport*(mobile?3:2))));
    // One extra card per moving row keeps the incoming edge populated.
    const cols=gallery?across+(reduced.matches?0:1):(mobile?2:Math.max(3,Math.min(6,Math.round(w/340))));
+   // Keep the layer in document coordinates as tabs expand or collapse.
+   if(!gallery&&h!==pageHeight){
+     while(cards.length>cols*rows)cards.pop().el.remove();
+     for(const c of cards){
+       if(c.y>h){c.y=rand(0,h);place(c,c.angle);}
+     }
+     pageHeight=h;
+   }
    while(cards.length<cols*rows){
      const item=take();if(!item)return;
-     const maxWidth=Math.min(w*(mobile ? .81 : .41),h*.59,540);
+     const maxWidth=Math.min(w*(mobile ? .81 : .41),viewport*.59,540);
      const width=maxWidth*rand(.39,.85);
      const i=cards.length,dir=rand(0,Math.PI*2),speed=rand(12,28);
      const c={el:document.createElement('canvas'),x:(i%cols+rand(.32,.68))*w/cols,y:(Math.floor(i/cols)+rand(.32,.68))*h/rows,
@@ -1055,7 +1066,7 @@ renderSeriesOrderSettings();
  }
  function stop(){cancelAnimationFrame(frame);frame=previous=0;}
  function reset(){
-   stop();generation++;loading=false;clearTimeout(retry);retry=0;cards=[];queue=[];sheets=[];layer.replaceChildren();start();
+   stop();pageHeight=0;generation++;loading=false;clearTimeout(retry);retry=0;cards=[];queue=[];sheets=[];layer.replaceChildren();start();
  }
  function apply(save,modeChanged=false){
    const active=viewer.open||(enabled&&Number(range.value)>0);
@@ -1073,6 +1084,10 @@ renderSeriesOrderSettings();
  toggle.onclick=()=>{enabled=!enabled;apply(true);};
  range.oninput=()=>apply(true);
  document.addEventListener('visibilitychange',()=>document.hidden?stop():start());
+ const observePage=new ResizeObserver(()=>{
+   if(!viewer.open&&!layer.hidden&&layer.clientHeight!==pageHeight)start();
+ });
+ observePage.observe(document.body);
  reduced.addEventListener('change',reset);
  let width=innerWidth,height=innerHeight,timer;
  window.addEventListener('resize',()=>{if(width!==innerWidth||(viewer.open&&height!==innerHeight)){width=innerWidth;height=innerHeight;clearTimeout(timer);timer=setTimeout(reset,200);}});
