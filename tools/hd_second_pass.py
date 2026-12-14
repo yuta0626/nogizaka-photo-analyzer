@@ -4,6 +4,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 import match_photos as m
+from hd_review import checkpoint
 from match_hd import eligible
 def main():
     ids,matrix,dims=m.atlas()
@@ -21,13 +22,27 @@ def main():
         gm.append(grad((a*255).astype(np.uint8)))
     gm=np.stack(gm)
     products=m.catalog()
-    seen=set(); candidates={}; processed=0
     out=Path("hd-second-pass.json")
+    saved=Path("p50/hd-second-state.json")
+    seed=json.loads(saved.read_text() if saved.exists() else Path("previous/hd-second-pass.json").read_text())
+    candidates=seed["candidates"]; seen=set()
+    if "done" in seed:
+        done=set(seed["done"])
+    else:
+        old=json.loads(Path("p50/hd-progress.json").read_text())
+        if sorted(old["done"])!=sorted(products) or seed["total"]!=len(products):
+            raise RuntimeError("Catalog differs; cannot safely infer previous processed pages")
+        done=set(list(reversed(products))[:seed["processed"]])
+    processed=len(done)
     def save():
-        out.write_text(json.dumps({"processed":processed,"total":len(products),"errors":m.errors,"candidates":candidates},ensure_ascii=False))
+        state={"processed":len(done),"done":sorted(done),"total":len(products),"errors":m.errors,"candidates":candidates}
+        out.write_text(json.dumps(state,ensure_ascii=False))
+        checkpoint({},state=state)
     deadline=time.monotonic()+int(os.getenv("PASS_SECONDS","4800"))
     for p in reversed(products):
+        if p in done:continue
         if time.monotonic()>deadline:break
+        before=len(m.errors)
         for _,img,u in m.official_images(p,require_label=False):
             if u in seen:continue
             seen.add(u)
@@ -43,8 +58,9 @@ def main():
                 merit=score+structural
                 if merit>candidates.get(key,{}).get("merit",0):
                     candidates[key]={"url":u,"rect":r,"colour":score,"gradient":structural,"merit":merit,"product":p}
-        processed+=1
-        if processed%25==0:
+        if len(m.errors)==before:done.add(p)
+        processed=len(done)
+        if processed%50==0:
             save();print("products",processed,"candidate IDs",len(candidates),flush=True)
     save();print("final",processed,len(candidates),flush=True)
 if __name__=="__main__":main()

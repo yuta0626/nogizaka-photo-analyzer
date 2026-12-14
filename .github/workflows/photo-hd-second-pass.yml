@@ -4,25 +4,54 @@ on:
   push:
     paths:
       - 'tools/hd_second_pass.py'
+      - 'tools/hd_review.py'
+      - 'tools/hd_browser_check.py'
 permissions:
-  contents: read
+  contents: write
+  actions: read
+concurrency:
+  group: photo-series-matching
+  cancel-in-progress: false
 jobs:
   scan:
-    runs-on: ubuntu-latest
-    timeout-minutes: 110
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
     env:
       OPENBLAS_NUM_THREADS: '2'
       OMP_NUM_THREADS: '2'
+      PASS_SECONDS: '3600'
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: pip install requests beautifulsoup4 numpy opencv-python-headless
-      - run: python -m py_compile tools/hd_second_pass.py
+      - run: pip install requests beautifulsoup4 numpy opencv-python-headless playwright
+      - run: python -m playwright install --with-deps chromium webkit
+      - run: python -m py_compile tools/hd_second_pass.py tools/hd_review.py tools/hd_browser_check.py
+      - uses: actions/download-artifact@v4
+        with:
+          name: hd-second-pass
+          run-id: 49224459283
+          github-token: ${{ github.token }}
+          path: previous
+      - run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          python tools/hd_review.py previous/hd-second-pass.json hd-review-initial.json
+          python tools/hd_browser_check.py hd-review-initial.json hd-browser-initial.json
+          python tools/hd_review.py publish hd-review-initial.json
       - run: python tools/hd_second_pass.py
+      - run: |
+          python tools/hd_review.py hd-second-pass.json hd-review-final.json
+          python tools/hd_browser_check.py hd-review-final.json hd-browser-final.json
+          python tools/hd_review.py publish hd-review-final.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: hd-second-pass
-          path: hd-second-pass.json
+          name: hd-review-results
+          path: |
+            hd-second-pass.json
+            hd-review-*.json
+            hd-browser-*.json
