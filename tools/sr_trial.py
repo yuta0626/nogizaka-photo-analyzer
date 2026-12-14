@@ -3,13 +3,15 @@ import json,re,urllib.request
 from pathlib import Path
 import cv2
 import numpy as np
-MODEL="https://github.com/Saafke/EDSR_Tensorflow/raw/master/models/EDSR_x2.pb"
+MODEL="https://raw.githubusercontent.com/Saafke/EDSR_Tensorflow/master/models/EDSR_x2.pb"
 def psnr(a,b):
     return float(cv2.PSNR(a,b))
 def main():
     out=Path("sr-trial");out.mkdir(exist_ok=True)
     model=out/"EDSR_x2.pb"
     urllib.request.urlretrieve(MODEL,model)
+    assert model.stat().st_size>1000000, "Model download too small"
+    print("OpenCV",cv2.__version__,"model bytes",model.stat().st_size,flush=True)
     sr=cv2.dnn_superres.DnnSuperResImpl_create()
     sr.readModel(str(model));sr.setModel("edsr",2)
     sizes=json.loads(re.search(r"const sizes=(\[\[.*?\]\]);",Path("index.html").read_text()).group(1))
