@@ -1,0 +1,32 @@
+name: HD-only photo matching
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/photo-hd.yml'
+      - 'tools/match_hd.py'
+permissions:
+  contents: write
+concurrency:
+  group: photo-series-matching
+  cancel-in-progress: false
+jobs:
+  match:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      OPENBLAS_NUM_THREADS: '2'
+      OMP_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install requests beautifulsoup4 numpy opencv-python-headless
+      - run: python -m py_compile tools/match_photos.py tools/match_hd.py
+      - run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          python tools/match_hd.py

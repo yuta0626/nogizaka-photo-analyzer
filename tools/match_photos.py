@@ -47,7 +47,7 @@ def catalog():
             elif p.path==urlsplit(url).path and p.query and ("page" in p.query or t.isdigit() or "次" in t):
                 q.append((u,depth))
     return sorted(products)
-def official_images(url):
+def official_images(url,require_label=True):
     page=soup(url)
     if page is None:return
     # The first h1 can be the shop logo. Search product heading and breadcrumb text.
@@ -55,7 +55,7 @@ def official_images(url):
     titles += [t.get("content","") for t in page.select("meta[property='og:title'],meta[name='twitter:title']")]
     titles += [t.get_text(" ",strip=True) for t in page.select("title")]
     name=next((v for t in titles if len(t)<250 and (v:=label(t))),None)
-    if not name:
+    if not name and require_label:
         errors.append([url,"no parsable series title"])
         return
     urls=set()
@@ -88,14 +88,14 @@ def crop_candidates(img):
             x,y,cw,ch=cv2.boundingRect(c)
             if cw>=80 and ch>=100 and .58<cw/ch<.82 and cw<w*.8 and ch<h*.95:
                 yield img[y:y+ch,x:x+cw],(x,y,cw,ch)
-    for cols,rows in ((3,2),(5,1),(2,2),(3,1),(2,1),(4,2),(5,2)):
+    for cols,rows in ((3,2),(5,1),(2,2),(3,1),(2,1),(4,2),(5,2),(4,1),(6,1),(6,2),(1,2),(2,3),(3,3)):
         for fx,fy,bottom in ((0,0,0),(.02,.02,.08),(.02,.02,.03)):
             left=int(w*fx);top=int(h*fy);ww=w-2*left;hh=h-top-int(h*bottom)
             for y in range(rows):
                 for x in range(cols):
                     a=left+round(x*ww/cols);b=top+round(y*hh/rows)
                     c=left+round((x+1)*ww/cols);d=top+round((y+1)*hh/rows)
-                    if .56<(c-a)/(d-b)<.85:
+                    if .56<(c-a)/(d-b)<.85 or 1.25<(c-a)/(d-b)<1.65:
                         yield img[b:d,a:c],(a,b,c-a,d-b)
 def descriptor(img):
     # Interior image and footer both contribute; compare normalized low-res colour.

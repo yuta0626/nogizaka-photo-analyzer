@@ -1,9 +1,6 @@
 name: Photo series matching
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - 'tools/match_photos.py'
 permissions:
   contents: write
 concurrency:
