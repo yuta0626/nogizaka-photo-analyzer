@@ -1,0 +1,21 @@
+name: Photo zoom layout test
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'index.html'
+      - 'tools/check_zoom_size.py'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install playwright
+      - run: python -m playwright install --with-deps chromium webkit
+      - run: python tools/check_zoom_size.py
