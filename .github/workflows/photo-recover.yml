@@ -1,0 +1,52 @@
+name: Recover photo matching results
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/photo-recover.yml'
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: photo-recovery
+  cancel-in-progress: false
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: photo-match-report
+          run-id: 49173869467
+          github-token: ${{ github.token }}
+          path: /tmp/recovered
+      - name: Merge recovered series candidates without replacing newer data
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          for attempt in 1 2 3 4 5; do
+            git fetch origin main
+            git reset --hard origin/main
+            python - <<'PY'
+          import json
+          from pathlib import Path
+          path=Path("p50/labels.json")
+          old=json.loads(path.read_text())
+          recovered=json.loads(Path("/tmp/recovered/p50/labels.candidate.json").read_text())
+          report=json.loads(Path("/tmp/recovered/photo-match-report.json").read_text())
+          assert report["self_test"] and len(recovered["labels"])==report["matched"]==389
+          labels=old.setdefault("labels",{})
+          for key,value in recovered["labels"].items():
+              if key.isdecimal() and 0<=int(key)<4504 and isinstance(value,str):
+                  labels.setdefault(key,value)
+          path.write_text(json.dumps(old,ensure_ascii=False)+"\n")
+          print("Recovered labels:",len(labels),"HD:",len(old.get("hd",{})))
+          PY
+            git add p50/labels.json
+            git diff --cached --quiet && exit 0
+            git commit -m 'Recover prior photo series match candidates'
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 2
+          done
+          exit 1
