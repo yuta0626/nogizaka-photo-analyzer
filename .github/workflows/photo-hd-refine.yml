@@ -1,0 +1,38 @@
+name: HD crop alignment review
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'tools/hd_refine.py'
+permissions:
+  contents: write
+concurrency:
+  group: photo-series-matching
+  cancel-in-progress: false
+jobs:
+  refine:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      OPENBLAS_NUM_THREADS: '2'
+      OMP_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install requests beautifulsoup4 numpy opencv-python-headless playwright
+      - run: python -m py_compile tools/hd_refine.py
+      - run: python tools/hd_refine.py
+      - run: python -m playwright install --with-deps chromium webkit
+      - run: python tools/hd_browser_check.py hd-refine-review.json hd-refine-browser.json
+      - run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          python tools/hd_review.py publish hd-refine-review.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hd-refine-results
+          path: |
+            hd-refine*.json
