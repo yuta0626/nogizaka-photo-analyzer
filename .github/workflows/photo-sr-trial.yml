@@ -1,9 +1,6 @@
 name: Photo super-resolution trial
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - 'tools/sr_trial.py'
 permissions:
   contents: read
 jobs:
