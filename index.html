@@ -734,7 +734,7 @@ html.dark{--fav-bg:#362e43;--fav-line:#6a5b7b;--fav-check:#b59bce}
 <dialog id="photoViewer" aria-label="写真だけ表示"><button id="photoExit" type="button" autofocus>閉じる ×</button><button id="photoMotion" type="button">表示切替</button>
 <span id="photoHint">写真をタップして拡大</span>
 <button id="photoZoom" type="button" hidden aria-label="拡大表示を閉じる"><canvas></canvas><span id="photoCaption" hidden></span></button></dialog>
-<header><div class="wrap"><div class="app-title-row"><h1>乃木坂46 生写真管理</h1><span class="app-version">ver.56</span></div><p>開封結果を記録して、封入構成・メンバー頻度・同時封入・パック間の類似度を分析。</p></div></header>
+<header><div class="wrap"><div class="app-title-row"><h1>乃木坂46 生写真管理</h1><span class="app-version">ver.57</span></div><p>開封結果を記録して、封入構成・メンバー頻度・同時封入・パック間の類似度を分析。</p></div></header>
 <div class="wrap">
 <nav>
 <button class="active" data-tab="inventory">所持生写真一覧</button><button data-tab="record">開封記録</button><button data-tab="overview">全体分析</button><button data-tab="members">メンバー分析</button><button data-tab="pairs">同時封入分析</button><button data-tab="cover">表紙メンバー分析</button><button data-tab="packs">パック比較</button><button data-tab="settings">設定・データ</button>
@@ -1223,13 +1223,65 @@ renderSeriesOrderSettings();
  };
  let selected, selectedId=null, photoLabels=null, photoHD={}, labelRequest=null, zoomToken=0, hdRequest=null;
  const zoomCanvas=zoom.querySelector('canvas');
+ let detailIndex, detailController, detailReady=false;
+ function cancelDetail(){
+   detailController?.abort();
+   detailController=null;
+   detailReady=false;
+ }
+ // Keep the visible card while the selected crop loads. Never retain a whole pack.
+ async function loadDetail(){
+   const id=selectedId, token=zoomToken;
+   const controller=detailController=new AbortController();
+   const active=()=>token===zoomToken&&id===selectedId&&!zoom.hidden;
+   const timer=setTimeout(()=>controller.abort(),15000);
+   let objectURL;
+   try{
+     if(!detailIndex){
+       const response=await fetch('hd57/index.json',{signal:controller.signal});
+       if(!response.ok)return;
+       const rows=await response.json();
+       if(!active()||!Array.isArray(rows)||rows.length!==4504)return;
+       detailIndex=rows;
+     }
+     const [pack,start,length]=detailIndex[id];
+     if(![pack,start,length].every(Number.isSafeInteger)||pack<0||start<0||length<1)return;
+     const end=start+length-1;
+     const response=await fetch('hd57/'+pack+'.bin',{
+       headers:{Range:'bytes='+start+'-'+end},signal:controller.signal
+     });
+     if(!active()||![200,206].includes(response.status))return;
+     const bytes=await response.blob();
+     const offset=response.status===206?0:start;
+     if(!active()||bytes.size<offset+length)return;
+     const image=new Image();
+     objectURL=URL.createObjectURL(bytes.slice(offset,offset+length,'image/webp'));
+     image.src=objectURL;
+     await image.decode();
+     if(!active())return;
+     const w=image.naturalWidth,h=image.naturalHeight;
+     if(!w||!h||Math.abs(w/h/(zoomCanvas.width/zoomCanvas.height)-1)>.02)return;
+     zoomCanvas.width=w;zoomCanvas.height=h;
+     zoomCanvas.getContext('2d').drawImage(image,0,0);
+   }catch{/* Keep the snapshot and allow the verified shop fallback. */}
+   finally{
+     clearTimeout(timer);
+     if(objectURL)URL.revokeObjectURL(objectURL);
+     if(active()){
+       detailController=null;detailReady=true;
+       loadHighResolution();
+     }
+   }
+ }
  function loadHighResolution(){
+   if(!detailReady)return;
    const id=selectedId, token=zoomToken, data=photoHD[id];
    if(!data||zoom.hidden||hdRequest===token)return;
    const r=data.rect;
    if(!Array.isArray(r)||r.length!==4||!r.every(Number.isInteger)||r[0]<0||r[1]<0||r[2]<=0||r[3]<=0)return;
    let url;
    try{url=new URL(data.url);if(url.protocol!=='https:'||url.hostname!=='cdn.nogizaka46shop.com'||!url.pathname.startsWith('/res/nogizaka46/'))return;}catch{return;}
+   if(r[2]<zoomCanvas.width||r[3]<zoomCanvas.height||r[2]*r[3]<zoomCanvas.width*zoomCanvas.height*1.25)return;
    hdRequest=token;
    const img=new Image();
    img.onload=()=>{
@@ -1259,7 +1311,7 @@ renderSeriesOrderSettings();
      .catch(()=>read("p50/labels.json")).then(data=>{photoLabels=data.labels||{};photoHD=data.hd||{};if(!zoom.hidden){updateCaption();loadHighResolution();}}).catch(()=>{}).finally(()=>{labelRequest=null;});
  }
  function dismissZoom(){
-   zoomToken++;hdRequest=null;selectedId=null;updateCaption();
+   cancelDetail();zoomToken++;hdRequest=null;selectedId=null;updateCaption();
    zoom.hidden=true;
    layer.inert=false;
    exit.inert=false;motionButton.inert=false;
@@ -1268,14 +1320,14 @@ renderSeriesOrderSettings();
  }
  function enlarge(photo){
    // Snapshot the visible face so that later flips cannot change the enlarged image.
-   zoomToken++;hdRequest=null;selected=photo;selectedId=photo.dataset.photo;updateCaption();loadLabels();
+   cancelDetail();zoomToken++;hdRequest=null;selected=photo;selectedId=photo.dataset.photo;updateCaption();loadLabels();
    const copy=zoom.querySelector('canvas');
    copy.width=photo.width;copy.height=photo.height;
    copy.getContext('2d').drawImage(photo,0,0);
    // Fixed display box: independent of motion, source resolution and card size.
    copy.style.width='';copy.style.height='';
    layer.inert=true;exit.inert=true;motionButton.inert=true;
-   zoom.hidden=false;loadHighResolution();zoom.focus({preventScroll:true});
+   zoom.hidden=false;loadDetail();zoom.focus({preventScroll:true});
  }
  document.getElementById('showPhotos').onclick=()=>{
    layer.removeAttribute('aria-hidden');
@@ -1291,6 +1343,12 @@ renderSeriesOrderSettings();
      e.preventDefault();enlarge(e.target);
    }
  });
+ viewer.addEventListener('keydown',e=>{
+   if(e.key==='Escape'&&!zoom.hidden){
+     e.preventDefault();
+     dismissZoom();
+   }
+ },true);
  viewer.addEventListener('cancel',e=>{
    if(!zoom.hidden){e.preventDefault();dismissZoom();}
  });
