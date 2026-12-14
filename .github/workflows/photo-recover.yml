@@ -18,7 +18,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: photo-match-report
-          run-id: 49173869467
+          run-id: 49174205754
           github-token: ${{ github.token }}
           path: /tmp/recovered
       - name: Merge recovered series candidates without replacing newer data
@@ -36,16 +36,22 @@ jobs:
           recovered=json.loads(Path("/tmp/recovered/p50/labels.candidate.json").read_text())
           report=json.loads(Path("/tmp/recovered/photo-match-report.json").read_text())
           assert report["self_test"] and len(recovered["labels"])==report["matched"]==389
+          assert len(recovered["hd"])==report["hd"]==205
           labels=old.setdefault("labels",{})
           for key,value in recovered["labels"].items():
               if key.isdecimal() and 0<=int(key)<4504 and isinstance(value,str):
                   labels.setdefault(key,value)
+          hd=old.setdefault("hd",{})
+          for key,value in recovered["hd"].items():
+              assert key in recovered["labels"] and key in labels
+              if labels[key]==recovered["labels"][key]:
+                  hd.setdefault(key,value)
           path.write_text(json.dumps(old,ensure_ascii=False)+"\n")
           print("Recovered labels:",len(labels),"HD:",len(old.get("hd",{})))
           PY
             git add p50/labels.json
             git diff --cached --quiet && exit 0
-            git commit -m 'Recover prior photo series match candidates'
+            git commit -m 'Recover high-resolution photo match candidates'
             if git push origin HEAD:main; then exit 0; fi
             sleep 2
           done
