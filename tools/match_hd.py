@@ -71,7 +71,7 @@ def main():
         if len(m.errors)==before:done.add(p)
         state["done"]=sorted(done)
         state["total_products"]=len(products)
-        if additions or (len(done)%25==0):
+        if len(done)%25==0 or len(additions)>=20:
             publish(additions,state);registered.update(additions);additions.clear()
             print("HD registered",len(registered),"products",len(done),"/",len(products),"images",state["images"],"errors",state["errors"],flush=True)
     publish(additions,state)
