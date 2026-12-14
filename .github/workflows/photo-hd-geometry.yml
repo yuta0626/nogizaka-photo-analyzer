@@ -1,0 +1,57 @@
+name: Official HD geometry scan
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'tools/hd_geometry_scan.py'
+permissions:
+  contents: write
+concurrency:
+  group: photo-series-matching
+  cancel-in-progress: false
+jobs:
+  scan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 85
+    env:
+      OPENBLAS_NUM_THREADS: '2'
+      OMP_NUM_THREADS: '2'
+      SCAN_SECONDS: '2400'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install requests beautifulsoup4 numpy opencv-python-headless playwright
+      - run: python -m py_compile tools/hd_geometry_scan.py
+      - run: python tools/hd_geometry_scan.py
+      - run: python -m playwright install --with-deps chromium webkit
+      - run: python tools/hd_browser_check.py hd-geometry-results.json hd-geometry-browser.json
+      - run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          python tools/hd_review.py publish hd-geometry-results.json
+      - name: Persist scan checkpoint
+        if: always()
+        run: |
+          test -f p50/hd-geometry-state.json || exit 0
+          cp p50/hd-geometry-state.json /tmp/hd-geometry-state.json
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git reset --hard origin/main
+            cp /tmp/hd-geometry-state.json p50/hd-geometry-state.json
+            git add p50/hd-geometry-state.json
+            git diff --cached --quiet && exit 0
+            git commit -m 'Checkpoint official HD geometry scan'
+            git push origin HEAD:main && exit 0
+          done
+          exit 1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hd-geometry-results
+          path: |
+            hd-geometry-*.json
+            p50/hd-geometry-state.json
