@@ -678,7 +678,14 @@ html:has(#photoViewer[open]){overflow:hidden}
 #glowSettings summary{cursor:pointer;font-weight:600}
 #glowSettings .glow-row{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;margin:10px auto}
 #glowSettings :is(input,select){width:auto;max-width:100%;margin:0}
-#glowNumber{max-width:90px!important}
+#glowSettings #glowNumber{width:min(19em,72vw)}
+#glowSettings #photoName{width:min(15em,70vw)}
+#glowSettings #photoScope{max-width:90%}
+#glowSettings button{min-height:38px}
+#glowSettings [hidden]{display:none!important}
+#glowSettings .photo-id-readout{text-align:center;font-weight:700;overflow-wrap:anywhere}
+#nameMessage{text-align:center;overflow-wrap:anywhere}
+#glowPreview{max-height:34vh}
 #glowPreview{max-width:100%;height:180px;object-fit:contain;border-radius:5px}
 #glowStatus{text-align:center}
 @media(max-width:370px){#glowMark{left:5px;font-size:11px;padding:5px}#photoMotion{right:88px;font-size:11px;padding:5px}#photoExit{right:4px;font-size:12px}}
@@ -766,7 +773,7 @@ html.dark{--fav-bg:#362e43;--fav-line:#6a5b7b;--fav-check:#b59bce}
 <dialog id="photoViewer" aria-label="写真だけ表示"><button id="photoExit" type="button" autofocus>閉じる ×</button><button id="photoMotion" type="button">表示切替</button>
 <button type="button" id="glowMark" hidden>☆ 光らせる</button><span id="photoHint">写真をタップして拡大</span>
 <button id="photoZoom" type="button" hidden aria-label="拡大表示を閉じる"><canvas></canvas></button></dialog>
-<header><div class="wrap"><div class="app-title-row"><h1>乃木坂46 生写真管理</h1><span class="app-version">ver.61</span></div><p>開封結果を記録して、封入構成・メンバー頻度・同時封入・パック間の類似度を分析。</p></div></header>
+<header><div class="wrap"><div class="app-title-row"><h1>乃木坂46 生写真管理</h1><span class="app-version">ver.62</span></div><p>開封結果を記録して、封入構成・メンバー頻度・同時封入・パック間の類似度を分析。</p></div></header>
 <div class="wrap">
 <nav>
 <button class="active" data-tab="inventory">所持生写真一覧</button><button data-tab="record">開封記録</button><button data-tab="overview">全体分析</button><button data-tab="members">メンバー分析</button><button data-tab="pairs">同時封入分析</button><button data-tab="cover">表紙メンバー分析</button><button data-tab="packs">パック比較</button><button data-tab="settings">設定・データ</button>
@@ -816,12 +823,22 @@ html.dark{--fav-bg:#362e43;--fav-line:#6a5b7b;--fav-check:#b59bce}
 <div class="photo-options"><button class="btn secondary" id="themeSwitch" type="button" aria-pressed="false">ダークモード：OFF</button><button class="btn secondary" type="button" id="photoSwitch" aria-pressed="true">背景写真：ON</button>
 <label>写真の濃さ <input id="photoDensity" type="range" min="0" max="60" value="32"><output id="photoPercent" for="photoDensity">32%</output></label>
 <button class="btn" id="showPhotos" type="button" aria-haspopup="dialog">写真だけ表示</button></div>
-<details id="glowSettings"><summary>光る写真を手動で追加</summary>
-<p class="muted">写真IDは登録写真一覧とファイル名の先頭の数字です。鑑賞中は拡大画面やスライドショーからも追加できます。設定はこの端末に保存されます。</p>
+<details id="glowSettings"><summary>写真ID・メンバー名・光る写真</summary>
+<p class="muted">写真IDは「メンバー名_連番」です。名前が不明な写真や複数人の写真には数字のみを使います。</p>
+<div class="glow-row"><label>写真ID <input type="text" autocomplete="off" id="glowNumber" placeholder="例：井上和_1 または 1"></label><button class="btn" type="button" id="findPhoto">表示</button></div>
 <div class="glow-row"><button class="btn" id="glowBack" type="button">前へ</button>
-<label>写真ID <input type="number" min="0" max="5954" id="glowNumber" value="0"></label>
+<select id="photoScope" aria-label="写真を絞り込む"><option value="all">すべての写真</option></select>
 <button class="btn" id="glowNext" type="button">次へ</button></div>
+<div class="photo-id-readout" id="photoReadout"></div>
 <div class="glow-row"><canvas hidden id="glowPreview" aria-label="選択した写真"></canvas></div>
+<div id="nameEditor" hidden>
+<div class="glow-row"><label>メンバー名 <input id="photoName" maxlength="32" list="photoNames" placeholder="選択または入力"></label><datalist id="photoNames"></datalist>
+<button class="btn" type="button" id="savePhotoName">登録</button><button class="btn secondary" type="button" id="clearPhotoName" hidden>数字に戻す</button></div>
+<p class="muted">登録すると、そのメンバーの続きの番号になります。変更・解除すると同じメンバーの手動登録分は登録順に振り直します。複数人の写真は空欄のままにできます。</p>
+</div>
+<div id="nameMessage" role="status"></div>
+<div class="glow-row"><button type="button" id="nextUnknown" class="btn secondary">次の数字のみの写真へ</button></div>
+<p class="muted">手動の名前と光る写真の設定は、この端末のブラウザーに保存されます。</p>
 <div id="glowStatus" class="muted" role="status"></div>
 <div class="glow-row"><button class="btn" id="glowToggle" type="button">☆ 光らせる</button>
 <span id="glowCount" aria-live="polite"></span><select aria-label="追加した写真を見る" id="glowList"></select></div></details></div>
@@ -1091,7 +1108,93 @@ renderSeriesOrderSettings();
  const mark=byId('glowMark'),preview=byId('glowPreview'),field=byId('glowNumber'),toggleGlow=byId('glowToggle'),list=byId('glowList');
  let previewId=0,previewSheet=-1,previewImage;
  const automatic=id=>!!idName(id)&&state.favoriteMembers.includes(idName(id));
- function idName(id){return people[photoMembers.charCodeAt(id)-256];}
+ // Slot numbers remain stable for HD ranges, image sheets and saved glow selections.
+ const assignmentKey='nogiPhotoNames.hd60.v1';
+ const originals=Array.from(photoMembers,ch=>people[ch.charCodeAt(0)-256]);
+ const photoCodes=[],byCode=new Map(),baseCodes=[],numbers=new Map();
+ const allSlots=originals.map((_,i)=>i);
+ function issueCode(counts,name){
+   const seq=(counts.get(name)||0)+1;
+   counts.set(name,seq);
+   return name?name+'_'+seq:String(seq);
+ }
+ for(const name of originals)baseCodes.push(issueCode(numbers,name));
+ const memberField=byId('photoName'),filter=byId('photoScope'),message=byId('nameMessage');
+ let assignments=new Map(),scopeSlots=allSlots;
+ function cleanName(value){return value.trim().replace(/[\s　]+/g,'').replace(/川崎桜/g,'川﨑桜');}
+ function usable(name){return !!name&&name.length<=32&&!/[\\/:*?"<>|_\u0000-\u001f]/.test(name);}
+ try{
+   for(const [id,name] of JSON.parse(localStorage.getItem(assignmentKey)||'[]')){
+     if(validId(id)&&!originals[id]&&typeof name==='string'&&usable(name))assignments.set(id,name);
+   }
+ }catch{}
+ function idName(id){return originals[id]||assignments.get(id)||'';}
+ function refreshCodes(){
+   const counts=new Map(numbers);
+   photoCodes.length=0;photoCodes.push(...baseCodes);
+   for(const [slot,name] of assignments)photoCodes[slot]=issueCode(counts,name);
+   byCode.clear();photoCodes.forEach((v,i)=>byCode.set(v,i));
+   for(const card of cards)card.el.dataset.photo=photoCodes[card.id];
+ }
+ refreshCodes();
+ function refreshScope(){
+   const scope=filter.value;
+   scopeSlots=scope==='all'?allSlots:allSlots.filter(i=>scope==='unknown'?!idName(i):scope==='edited'?assignments.has(i):idName(i)===scope.slice(2));
+   if(!scopeSlots.length){filter.value='all';scopeSlots=allSlots;}
+   if(scope!=='all'&&scope!=='unknown')scopeSlots=scopeSlots.slice().sort((a,b)=>photoCodes[a].localeCompare(photoCodes[b],'ja',{numeric:true}));
+ }
+ function fillScopes(){
+   const previous=filter.value;
+   filter.replaceChildren(new Option('すべての写真','all'),new Option('数字のみ（'+(numbers.get('')-assignments.size)+'枚）','unknown'),new Option('手動登録（'+assignments.size+'枚）','edited'));
+   filter.options[1].disabled=assignments.size===numbers.get('');filter.options[2].disabled=!assignments.size;
+   const names=[...new Set([...people,...state.members,...assignments.values()].filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ja'));
+   const known=new Set([...originals,...assignments.values()]);
+   byId('photoNames').replaceChildren();
+   for(const n of names){
+     byId('photoNames').append(new Option(n,n));
+     if(known.has(n))filter.add(new Option(n,'m:'+n));
+   }
+   filter.value=previous;if(!filter.value)filter.value='all';
+   refreshScope();
+ }
+ function selectSlot(id){
+   if(!validId(id))return;
+   if(!scopeSlots.includes(id)){filter.value='all';refreshScope();}
+   showPreview(id);
+ }
+ function findCode(){
+   const code=cleanName(field.value).replace(/＿/g,'_').replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248));
+   const slot=byCode.get(code);
+   if(slot===undefined){message.textContent='該当する写真IDがありません。';field.select();return;}
+   selectSlot(slot);
+ }
+ function saveName(remove){
+   if(originals[previewId]||preview.hidden)return;
+   const value=cleanName(memberField.value);
+   if(!remove&&!usable(value)){message.textContent='メンバー名を入力してください。記号「_」は不要です。';return;}
+   const old=photoCodes[previewId],next=new Map(assignments);
+   if(remove)next.delete(previewId);
+   else{
+     if(next.get(previewId)===value)return;
+     next.delete(previewId);next.set(previewId,value);
+   }
+   try{localStorage.setItem(assignmentKey,JSON.stringify([...next]));}
+   catch{message.textContent='端末に保存できませんでした。';return;}
+   assignments=next;refreshCodes();fillScopes();showList();
+   selectSlot(previewId);
+   message.textContent='写真IDを「'+old+'」から「'+photoCodes[previewId]+'」に変更しました。';
+ }
+ filter.onchange=()=>{refreshScope();showPreview(scopeSlots[0]);};
+ byId('findPhoto').onclick=findCode;
+ field.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();findCode();}};
+ byId('savePhotoName').onclick=()=>saveName(false);
+ byId('clearPhotoName').onclick=()=>saveName(true);
+ byId('nextUnknown').onclick=()=>{
+   const id=allSlots.find(i=>i>previewId&&!idName(i))??allSlots.find(i=>!idName(i));
+   if(id===undefined){message.textContent='数字のみの写真はありません。';return;}
+   filter.value='unknown';refreshScope();showPreview(id);
+ };
+
  function currentPhoto(){return !zoom.hidden?Number(selectedId):viewer.open&&motion===5?cards[0]?.id:null;}
  function markButton(button,id){
    const on=manual.has(id),auto=automatic(id);
@@ -1103,14 +1206,14 @@ renderSeriesOrderSettings();
  function syncGlow(){
    const id=currentPhoto();
    mark.hidden=!validId(id);
-   if(!mark.hidden)markButton(mark,id);
+   if(!mark.hidden){markButton(mark,id);mark.title=photoCodes[id]+" ・ "+mark.title;}
    mark.classList.toggle('zoom-mark',!zoom.hidden);
    markButton(toggleGlow,previewId);
    byId('glowCount').textContent='手動追加 '+manual.size+'枚';
  }
  function showList(){
    list.replaceChildren(new Option('追加した写真を見る',''));
-   for(const id of [...manual].sort((a,b)=>a-b))list.add(new Option('#'+String(id).padStart(4,'0'),String(id)));
+   for(const id of [...manual].sort((a,b)=>a-b))list.add(new Option(photoCodes[id],photoCodes[id]));
    list.disabled=!manual.size;
  }
  function markPhoto(id){
@@ -1122,9 +1225,17 @@ renderSeriesOrderSettings();
    manual.clear();next.forEach(n=>manual.add(n));showList();syncGlow();
  }
  function showPreview(id){
-   if(!validId(id)){field.value=previewId;return;}
-   previewId=id;field.value=id;syncGlow();
-   byId('glowBack').disabled=id===0;byId('glowNext').disabled=id===dimensions.length/2-1;
+   if(!validId(id))return;
+   previewId=id;field.value=photoCodes[id];syncGlow();
+   message.textContent='';
+   const position=scopeSlots.indexOf(id);
+   byId('glowBack').disabled=position<=0;byId('glowNext').disabled=position>=scopeSlots.length-1;
+   byId('photoReadout').textContent=photoCodes[id]+'　（'+(position+1)+' / '+scopeSlots.length+'）';
+   byId('nameEditor').hidden=!!originals[id];
+   byId('clearPhotoName').hidden=!assignments.has(id);
+   byId('savePhotoName').textContent=assignments.has(id)?'変更':'登録';
+   memberField.value=assignments.get(id)||'';
+   byId('nextUnknown').disabled=assignments.size===numbers.get('');
    const sheet=Math.floor(id/40),cell=id%40;
    preview.hidden=true;toggleGlow.disabled=true;
    const status=byId('glowStatus');status.textContent='読み込み中…';
@@ -1142,11 +1253,10 @@ renderSeriesOrderSettings();
  }
  mark.onclick=e=>{e.stopPropagation();markPhoto(currentPhoto());};
  toggleGlow.onclick=()=>markPhoto(previewId);
- field.onchange=()=>showPreview(field.valueAsNumber);
- byId('glowBack').onclick=()=>showPreview(previewId-1);
- byId('glowNext').onclick=()=>showPreview(previewId+1);
- list.onchange=()=>{if(list.value!=='')showPreview(Number(list.value));};
- byId('glowSettings').ontoggle=e=>{if(e.target.open){showList();showPreview(previewId);}};
+ byId('glowBack').onclick=()=>showPreview(scopeSlots[scopeSlots.indexOf(previewId)-1]);
+ byId('glowNext').onclick=()=>showPreview(scopeSlots[scopeSlots.indexOf(previewId)+1]);
+ list.onchange=()=>{if(list.value)selectSlot(byCode.get(list.value));};
+ byId('glowSettings').ontoggle=e=>{if(e.target.open){fillScopes();showList();selectSlot(previewId);}};
  function sparkle(c){
    if(reduced.matches||(!manual.has(c.id)&&!automatic(c.id)))return;
    const el=c.spark=document.createElement('span');
@@ -1192,7 +1302,7 @@ renderSeriesOrderSettings();
  }
  function paint(c,item){
    const {id,sheet,cell,image}=item, el=c.el;
-   c.id=id;el.dataset.photo=id;
+   c.id=id;el.dataset.slot=id;el.dataset.photo=photoCodes[id];
    const n=landscapeCount(sheet), j=cell-n;
    const x=j<0?cell%4*320:j%5*256;
    const y=j<0?Math.floor(cell/4)*224:Math.ceil(n/4)*224+Math.floor(j/5)*368;
@@ -1433,7 +1543,7 @@ renderSeriesOrderSettings();
        await rotate(0,90,'ease-in');
        if(!active())return;
      }
-     drawImageHD(el,img);el.dataset.photo=id;
+     drawImageHD(el,img);el.dataset.slot=id;el.dataset.photo=photoCodes[id];
      const width=Math.min(layer.clientWidth*.86,layer.clientHeight*.85*el.width/el.height,el.width,820);
      el.style.width=width+'px';el.style.transform=center;el.style.left=el.style.top='50%';
      if(!c){
@@ -1462,7 +1572,7 @@ renderSeriesOrderSettings();
    if(motion===5)return;
    // Hide the snapshot during loading. It is only shown if the detail request fails.
    zoom.setAttribute('aria-busy','true');
-   cancelDetail();zoomToken++;selected=photo;selectedId=photo.dataset.photo;
+   cancelDetail();zoomToken++;selected=photo;selectedId=photo.dataset.slot;
    const copy=zoom.querySelector('canvas');
    copy.width=photo.width;copy.height=photo.height;
    copy.getContext('2d').drawImage(photo,0,0);

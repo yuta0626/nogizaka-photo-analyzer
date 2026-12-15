@@ -11,6 +11,20 @@ def main():
             ctx=browser.new_context(**opts,reduced_motion="reduce")
             page=ctx.new_page()
             page.goto(f"http://127.0.0.1:{server.server_port}/",wait_until="domcontentloaded")
+            page.evaluate("document.querySelector('[data-tab=settings]').click();glowSettings.open=true")
+            page.locator("#glowPreview").wait_for(state="visible")
+            assert page.locator("#glowPreview").get_attribute("data-photo")=="1"
+            page.locator("#glowToggle").click()
+            page.locator("#photoName").fill("テスト用")
+            page.locator("#savePhotoName").click()
+            page.wait_for_function("glowPreview.dataset.photo==='テスト用_1'")
+            assert page.locator("#glowList option").last.inner_text()=="テスト用_1"
+            page.locator("#clearPhotoName").click()
+            page.wait_for_function("glowPreview.dataset.photo==='1'")
+            page.locator("#glowNumber").fill("伊藤理々杏_1")
+            page.locator("#findPhoto").click()
+            page.wait_for_function("glowPreview.dataset.photo==='伊藤理々杏_1'")
+            assert page.locator("#nameEditor").is_hidden()
             page.evaluate("document.getElementById('showPhotos').click()")
             page.locator("#photoLayer canvas").first.wait_for(timeout=30000)
             boxes=[]
