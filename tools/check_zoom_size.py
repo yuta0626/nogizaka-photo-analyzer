@@ -10,12 +10,12 @@ def main():
             browser=engine.launch()
             ctx=browser.new_context(**opts,reduced_motion="reduce")
             page=ctx.new_page()
-            page.route("https://raw.githubusercontent.com/**/p50/labels.json",lambda r:r.fulfill(json={"labels":{},"hd":{}},headers={"Access-Control-Allow-Origin":"*"}))
+            page.route("https://raw.githubusercontent.com/**/p58/labels.json",lambda r:r.fulfill(json={"labels":{},"hd":{}},headers={"Access-Control-Allow-Origin":"*"}))
             page.goto(f"http://127.0.0.1:{server.server_port}/",wait_until="domcontentloaded")
             page.evaluate("document.getElementById('showPhotos').click()")
             page.locator("#photoLayer canvas").first.wait_for(timeout=30000)
             boxes=[]
-            for w,h,style in [(256,364,45),(256,365,180),(320,224,90),(505,720,130)]:
+            for w,h,style in [(256,366,45),(256,366,180),(320,224,90),(518,740,130)]:
                 page.locator("#photoLayer canvas").first.evaluate("""(el,p)=>{el.width=p[0];el.height=p[1];el.style.width=p[2]+'px';el.click()}""",[w,h,style])
                 z=page.locator("#photoZoom canvas")
                 assert z.is_visible()
