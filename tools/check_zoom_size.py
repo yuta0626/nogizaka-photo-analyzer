@@ -29,6 +29,10 @@ def main():
             page.evaluate("for(let n=0;n<5;n++)document.getElementById('photoMotion').click()")
             page.wait_for_function("document.querySelector('#photoLayer canvas')?.width>320")
             assert page.locator("#photoLayer canvas").count()==1
+            page.locator("#photoLayer .slide-photo").click()
+            assert page.locator("#photoZoom").is_hidden()
+            assert page.locator("#photoViewer").is_visible()
+            assert page.locator("#glowMark").is_visible()
             print(engine.name,boxes,flush=True)
             browser.close()
 if __name__=="__main__":main()

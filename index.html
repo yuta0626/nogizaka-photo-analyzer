@@ -661,13 +661,28 @@ html:has(#photoViewer[open]){overflow:hidden}
 #photoExit{position:absolute;top:max(12px,env(safe-area-inset-top));right:12px;z-index:2;min-height:40px;padding:6px 14px;border-radius:24px;border:1px solid #ffffff80;background:#22182cd9;color:white;cursor:pointer}
 #photoMotion{position:absolute;top:max(12px,env(safe-area-inset-top));right:100px;z-index:2;min-height:40px;max-width:calc(100% - 115px);padding:6px 12px;border-radius:24px;border:1px solid #ffffff80;background:#22182cd9;color:white;cursor:pointer;font-size:13px;white-space:normal}
 #photoZoom{position:absolute;inset:0;z-index:3;width:100%;height:100%;padding:0;border:0;background:#110d1b66;cursor:zoom-out}
-#photoZoom canvas{width:min(92vw,680px,calc(min(88vh,680px)*var(--ratio)));height:auto;max-width:100%;object-fit:contain;flex-shrink:0;box-sizing:border-box;border:3px solid transparent;border-radius:6px;background:linear-gradient(135deg,#bba079,#f3e4c5 24%,#ac9474 49%,#f7ebd7 72%,#b59868) border-box;box-shadow:0 0 0 1px #3c3148,0 0 0 3px #21182fd9,0 0 0 4px #dfcaa69e,0 12px 36px #0009}
-#photoLayer .glints{position:absolute;pointer-events:none;left:0;top:0;box-shadow:0 0 8px 2px #ffdd9177;border-radius:5px;animation:glowOut 1.35s ease both}
-#photoLayer .glints i{position:absolute;width:clamp(10px,1.2vw,19px);aspect-ratio:1;background:#fff5cb;clip-path:polygon(50% 0,61% 36%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 36%);animation:twinkle .86s ease both}
-.glints i:nth-child(1){top:-4%;right:8%}
-.glints i:nth-child(2){top:9%;right:-5%;animation-delay:.16s!important}
-.glints i:nth-child(3){bottom:7%;left:-5%;animation-delay:.26s!important}
-.glints i:nth-child(4){bottom:-3%;left:10%;animation-delay:.4s!important}
+#photoZoom canvas{width:min(90vw,680px,calc(min(84vh,680px)*var(--ratio)));height:auto;max-width:100%;object-fit:contain;flex-shrink:0;box-sizing:border-box;border:5px solid transparent;border-radius:7px;background:linear-gradient(135deg,#ad8345,#fff2c8 19%,#c39a52 39%,#fff5d8 61%,#c3964f 84%,#fff0bb) border-box;box-shadow:0 0 0 1px #69502f,0 0 0 4px #2b2039,0 0 0 6px #e5c88d,0 0 20px #ffdc9160,0 15px 42px #000b}
+#photoLayer .glints{position:absolute;pointer-events:none;left:0;top:0;box-shadow:0 0 12px 2px var(--glow);border-radius:5px;animation:glowOut 1.35s ease both}
+#photoLayer .glints i{position:absolute;width:clamp(12px,1.5vw,23px);margin:-.5em;aspect-ratio:1;background:linear-gradient(120deg,#fff,var(--glow));clip-path:polygon(50% 0,61% 36%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 36%);animation:twinkle .86s ease both}
+#photoLayer .glints[data-effect="1"] i{clip-path:polygon(50% 0,85% 50%,50% 100%,15% 50%);animation-name:riseGem}
+#photoLayer .glints[data-effect="2"] i{clip-path:none;border-radius:50%;background:radial-gradient(white 10%,var(--glow) 35%,transparent 70%);animation-name:riseGem}
+#photoLayer .glints[data-effect="3"] i{clip-path:polygon(50% 0,62% 35%,100% 38%,70% 61%,81% 100%,50% 77%,19% 100%,30% 61%,0 38%,38% 35%);animation-direction:reverse}
+@keyframes riseGem{0%{opacity:0;transform:translateY(6px) scale(.25)}42%{opacity:1;transform:translateY(-3px) scale(.94)}100%{opacity:0;transform:translateY(-22px) scale(.4)}}
+#glowMark{position:absolute;top:max(12px,env(safe-area-inset-top));left:12px;z-index:4;padding:6px 10px;min-height:40px;background:#22182cee;border:1px solid #eed5a0aa;color:#ffebbc;border-radius:24px;font-size:13px}
+#glowMark[aria-pressed=true],#glowToggle[aria-pressed=true]{color:#342440;background:#f8dda2}
+#glowMark:disabled{opacity:1;color:#ffdf93}
+#photoViewer #photoLayer .slide-photo{cursor:default}
+#photoViewer:has(.zoom-mark) #photoZoom{padding-top:calc(60px + env(safe-area-inset-top));padding-bottom:18px}
+#photoViewer:has(.zoom-mark) #photoZoom canvas{width:min(90vw,680px,calc(min(84vh,680px,100vh - 100px - env(safe-area-inset-top))*var(--ratio)))}
+#glowSettings{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
+#glowSettings summary{cursor:pointer;font-weight:600}
+#glowSettings .glow-row{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;margin:10px auto}
+#glowSettings :is(input,select){width:auto;max-width:100%;margin:0}
+#glowNumber{max-width:90px!important}
+#glowPreview{max-width:100%;height:180px;object-fit:contain;border-radius:5px}
+#glowStatus{text-align:center}
+@media(max-width:370px){#glowMark{left:5px;font-size:11px;padding:5px}#photoMotion{right:88px;font-size:11px;padding:5px}#photoExit{right:4px;font-size:12px}}
+
 @keyframes twinkle{0%,100%{opacity:0;transform:rotate(-30deg) scale(.2)}45%{opacity:1;transform:rotate(10deg) scale(1.1)}}
 @keyframes glowOut{0%,100%{opacity:0}18%,68%{opacity:1}}
 #photoViewer #photoLayer:empty::before{content:"読み込み中…";color:#fffc;position:absolute;inset:45% 0 auto;text-align:center;font-size:14px;animation:photoWait .35s step-end}
@@ -749,9 +764,9 @@ html.dark{--fav-bg:#362e43;--fav-line:#6a5b7b;--fav-check:#b59bce}
 <body>
 <div id="photoLayer" hidden aria-hidden="true"></div>
 <dialog id="photoViewer" aria-label="写真だけ表示"><button id="photoExit" type="button" autofocus>閉じる ×</button><button id="photoMotion" type="button">表示切替</button>
-<span id="photoHint">写真をタップして拡大</span>
+<button type="button" id="glowMark" hidden>☆ 光らせる</button><span id="photoHint">写真をタップして拡大</span>
 <button id="photoZoom" type="button" hidden aria-label="拡大表示を閉じる"><canvas></canvas></button></dialog>
-<header><div class="wrap"><div class="app-title-row"><h1>乃木坂46 生写真管理</h1><span class="app-version">ver.60</span></div><p>開封結果を記録して、封入構成・メンバー頻度・同時封入・パック間の類似度を分析。</p></div></header>
+<header><div class="wrap"><div class="app-title-row"><h1>乃木坂46 生写真管理</h1><span class="app-version">ver.61</span></div><p>開封結果を記録して、封入構成・メンバー頻度・同時封入・パック間の類似度を分析。</p></div></header>
 <div class="wrap">
 <nav>
 <button class="active" data-tab="inventory">所持生写真一覧</button><button data-tab="record">開封記録</button><button data-tab="overview">全体分析</button><button data-tab="members">メンバー分析</button><button data-tab="pairs">同時封入分析</button><button data-tab="cover">表紙メンバー分析</button><button data-tab="packs">パック比較</button><button data-tab="settings">設定・データ</button>
@@ -800,7 +815,16 @@ html.dark{--fav-bg:#362e43;--fav-line:#6a5b7b;--fav-check:#b59bce}
 <section class="panel" id="settings"><div class="card"><div class="panel-heading"><h2>設定・データ</h2><button type="button" class="btn secondary undo-button" data-undo>↶ 1つ戻る</button></div><p class="muted">誤操作した場合は、変更を1段階戻せます。</p>
 <div class="photo-options"><button class="btn secondary" id="themeSwitch" type="button" aria-pressed="false">ダークモード：OFF</button><button class="btn secondary" type="button" id="photoSwitch" aria-pressed="true">背景写真：ON</button>
 <label>写真の濃さ <input id="photoDensity" type="range" min="0" max="60" value="32"><output id="photoPercent" for="photoDensity">32%</output></label>
-<button class="btn" id="showPhotos" type="button" aria-haspopup="dialog">写真だけ表示</button></div></div>
+<button class="btn" id="showPhotos" type="button" aria-haspopup="dialog">写真だけ表示</button></div>
+<details id="glowSettings"><summary>光る写真を手動で追加</summary>
+<p class="muted">写真IDは登録写真一覧とファイル名の先頭の数字です。鑑賞中は拡大画面やスライドショーからも追加できます。設定はこの端末に保存されます。</p>
+<div class="glow-row"><button class="btn" id="glowBack" type="button">前へ</button>
+<label>写真ID <input type="number" min="0" max="5954" id="glowNumber" value="0"></label>
+<button class="btn" id="glowNext" type="button">次へ</button></div>
+<div class="glow-row"><canvas hidden id="glowPreview" aria-label="選択した写真"></canvas></div>
+<div id="glowStatus" class="muted" role="status"></div>
+<div class="glow-row"><button class="btn" id="glowToggle" type="button">☆ 光らせる</button>
+<span id="glowCount" aria-live="polite"></span><select aria-label="追加した写真を見る" id="glowList"></select></div></details></div>
 <div class="card" style="background:#faf9ff;margin:12px 0"><h2>シリーズ管理</h2><div class="row"><button class="btn danger" id="deleteSeries">選択中のシリーズを削除</button></div><div class="row" style="margin-top:10px"><div class="field"><label for="editSeriesName">選択中のシリーズ名を編集</label><input id="editSeriesName" placeholder="新しいシリーズ名" /></div><button class="btn secondary" id="renameSeries">シリーズ名を保存</button></div><div class="row" style="margin-top:10px"><div class="field"><label for="newSeriesName">新しいシリーズ名</label><input id="newSeriesName" placeholder="例：2026 Halloween" /></div><button class="btn" id="addSeries">新規シリーズを追加</button></div><p class="muted" style="margin-bottom:0">シリーズ名は自由に設定できます。シリーズの選択と開封結果の表示／非表示は「開封記録」タブで行います。非表示にしても記録は削除されず、分析・所持枚数には反映されます。</p></div>
 <div class="card"><h2>シリーズの表示順</h2><p class="muted">ここで順番を変更すると、所持生写真一覧や設定・データ内のシリーズ選択プルダウンに反映されます。開封記録のシリーズ順も同じ順番になります。データや記録内容は変更されません。</p><div class="row"><div class="field"><label for="seriesOrderSelect">並び替えるシリーズ</label><select id="seriesOrderSelect"></select></div><button type="button" class="btn secondary" id="moveSeriesUp">↑ 上へ</button><button type="button" class="btn secondary" id="moveSeriesDown">↓ 下へ</button></div><p class="muted" id="seriesOrderHint" style="margin-bottom:0">シリーズを選び、上下ボタンで順番を変更してください。</p></div><div class="card"><h2>シリーズごとのメンバー設定</h2><p class="muted">シリーズを選んで、そのシリーズで登場するメンバーを1行に1人ずつ設定します。開封記録のメンバー選択肢と所持生写真一覧に反映されます。お気に入りに設定したメンバーは、開封記録のメンバー欄を落ち着いた紫色で強調します。</p><div class="row"><div class="field"><label for="memberSeries">シリーズ</label><select id="memberSeries"></select></div></div><textarea id="seriesMemberNames" style="margin-top:10px" placeholder="1行に1人ずつ入力"></textarea><div class="row" style="margin-top:10px"><button class="btn" id="saveSeriesMembers">このシリーズのメンバーを保存</button><button class="btn secondary" id="resetSeriesMembers">全メンバー設定に戻す</button></div></div><div class="card"><h2>お気に入りメンバー設定（全シリーズ共通）</h2><p class="muted">お気に入りはシリーズ共通です。ここで選択すると、開封記録のメンバー欄が色付きになり、所持生写真一覧のお気に入り表示・絞り込みにも反映されます。所持生写真一覧から個別に設定する必要はありません。</p><div id="favoriteMemberSettings" class="favorite-member-settings"></div></div><div class="card"><h2>全体のメンバー一覧（分析用）</h2><p class="muted">全シリーズの分析で使用するメンバー一覧です。通常はシリーズごとの設定を使ってください。</p><textarea id="memberNames"></textarea><div class="row" style="margin-top:10px"><button class="btn" id="saveMembers">分析用メンバー一覧を保存</button><button class="btn secondary" id="resetMembers">公式掲載の初期メンバーに戻す</button></div></div>
 <div class="card"><h2>データのバックアップ</h2><p class="muted">JSONで保存・復元できます。CSVは記録済みの50枚以上のデータを表計算ソフトで分析するのに便利です。</p><div class="row"><button class="btn" id="exportJson">JSONを書き出す</button><button class="btn secondary" id="exportCsv">CSVを書き出す</button><div class="field"><label>JSONファイルを読み込む</label><input type="file" id="importJson" accept=".json,application/json"></div></div></div>
@@ -1034,7 +1058,7 @@ renderSeriesOrderSettings();
  const motionButton=document.getElementById('photoMotion');
  let motion=0;
  try{const v=Number(localStorage.getItem('nogiPhotoMotion.v1'));if(Number.isInteger(v)&&v>=0&&v<motionModes.length)motion=v;}catch{}
- function syncMotion(){motionButton.textContent="表示切替";motionButton.title=motionModes[motion];motionButton.setAttribute('aria-label','動き方：'+motionModes[motion]+'。押して次の動き方に変更');}
+ function syncMotion(){document.getElementById('photoHint').hidden=motion===5;motionButton.textContent="表示切替";motionButton.title=motionModes[motion];motionButton.setAttribute('aria-label','動き方：'+motionModes[motion]+'。押して次の動き方に変更');}
  syncMotion();
  motionButton.onclick=e=>{e.stopPropagation();motion=(motion+1)%motionModes.length;syncMotion();try{localStorage.setItem('nogiPhotoMotion.v1',String(motion));}catch{}reset();};
  try{
@@ -1060,17 +1084,90 @@ renderSeriesOrderSettings();
      if(c.spark)c.spark.style.zIndex=String(2*i+1);
    });
  }
+ const glowKey='nogiPhotoGlow.hd60',manual=new Set();
+ const validId=n=>Number.isInteger(n)&&n>=0&&n<dimensions.length/2;
+ try{for(const n of JSON.parse(localStorage.getItem(glowKey)||'[]'))if(validId(n))manual.add(n);}catch{}
+ const byId=id=>document.getElementById(id);
+ const mark=byId('glowMark'),preview=byId('glowPreview'),field=byId('glowNumber'),toggleGlow=byId('glowToggle'),list=byId('glowList');
+ let previewId=0,previewSheet=-1,previewImage;
+ const automatic=id=>!!idName(id)&&state.favoriteMembers.includes(idName(id));
+ function idName(id){return people[photoMembers.charCodeAt(id)-256];}
+ function currentPhoto(){return !zoom.hidden?Number(selectedId):viewer.open&&motion===5?cards[0]?.id:null;}
+ function markButton(button,id){
+   const on=manual.has(id),auto=automatic(id);
+   button.setAttribute('aria-pressed',String(on));
+   button.textContent=on?'★ 追加を解除':auto?'★ お気に入り':'☆ 光らせる';
+   button.disabled=auto&&!on;
+   button.title=auto?'お気に入りメンバーのため自動で光ります':'この写真の光る演出を切り替える';
+ }
+ function syncGlow(){
+   const id=currentPhoto();
+   mark.hidden=!validId(id);
+   if(!mark.hidden)markButton(mark,id);
+   mark.classList.toggle('zoom-mark',!zoom.hidden);
+   markButton(toggleGlow,previewId);
+   byId('glowCount').textContent='手動追加 '+manual.size+'枚';
+ }
+ function showList(){
+   list.replaceChildren(new Option('追加した写真を見る',''));
+   for(const id of [...manual].sort((a,b)=>a-b))list.add(new Option('#'+String(id).padStart(4,'0'),String(id)));
+   list.disabled=!manual.size;
+ }
+ function markPhoto(id){
+   if(!validId(id))return;
+   const next=new Set(manual);
+   if(!next.delete(id))next.add(id);
+   try{localStorage.setItem(glowKey,JSON.stringify([...next]));}
+   catch{alert('端末に保存できませんでした。ブラウザーの保存設定をご確認ください。');return;}
+   manual.clear();next.forEach(n=>manual.add(n));showList();syncGlow();
+ }
+ function showPreview(id){
+   if(!validId(id)){field.value=previewId;return;}
+   previewId=id;field.value=id;syncGlow();
+   byId('glowBack').disabled=id===0;byId('glowNext').disabled=id===dimensions.length/2-1;
+   const sheet=Math.floor(id/40),cell=id%40;
+   preview.hidden=true;toggleGlow.disabled=true;
+   const status=byId('glowStatus');status.textContent='読み込み中…';
+   if(previewSheet!==sheet||!previewImage){
+     previewSheet=sheet;previewImage=new Image();previewImage.src='p60/'+sheet+'.jpg';
+   }
+   const image=previewImage;
+   image.decode().then(()=>{
+     if(id!==previewId||image!==previewImage)return;
+     paint({el:preview,width:160},{id,sheet,cell,image});
+     preview.style.width='auto';preview.hidden=false;
+     status.textContent=automatic(id)?'お気に入りメンバーのため自動で光ります。':'';
+     syncGlow();
+   }).catch(()=>{if(id===previewId&&image===previewImage){previewImage=null;status.textContent='写真を読み込めませんでした。もう一度選択してください。';}});
+ }
+ mark.onclick=e=>{e.stopPropagation();markPhoto(currentPhoto());};
+ toggleGlow.onclick=()=>markPhoto(previewId);
+ field.onchange=()=>showPreview(field.valueAsNumber);
+ byId('glowBack').onclick=()=>showPreview(previewId-1);
+ byId('glowNext').onclick=()=>showPreview(previewId+1);
+ list.onchange=()=>{if(list.value!=='')showPreview(Number(list.value));};
+ byId('glowSettings').ontoggle=e=>{if(e.target.open){showList();showPreview(previewId);}};
  function sparkle(c){
-   const member=people[photoMembers.charCodeAt(c.id)-256];
-   if(!member||reduced.matches||!state.favoriteMembers.includes(member))return;
+   if(reduced.matches||(!manual.has(c.id)&&!automatic(c.id)))return;
    const el=c.spark=document.createElement('span');
    el.className='glints';el.setAttribute('aria-hidden','true');
+   const variant=(c.id*7+Math.floor(c.id/5))%4;
+   el.dataset.effect=variant;
+   el.style.setProperty('--glow',['#ffdc86','#e5c4ff','#a9f4fa','#ffc8db'][variant]);
    el.style.width=c.width+'px';el.style.height=c.el.offsetHeight+'px';
    if(c.rank!=null)el.style.zIndex=String(2*c.rank+1);
-   for(let j=0;j<4;j++)el.append(document.createElement('i'));
+   if(c.el.classList.contains('slide-photo')){el.style.left=el.style.top='50%';el.style.transform=c.el.style.transform;}
+   const count=4+c.id%4;
+   for(let j=0;j<count;j++){
+     const star=document.createElement('i'),p=(j/count+(c.id*.618034)%1)%1*4;
+     const x=p<1?p:p<2?1:p<3?3-p:0,y=p<1?0:p<2?p-1:p<3?1:4-p;
+     star.style.left=x*100+'%';star.style.top=y*100+'%';
+     star.style.animationDelay=j*.07+'s';el.append(star);
+   }
    c.el.after(el);
-   setTimeout(()=>{el.remove();if(c.spark===el)c.spark=null;},1400);
+   setTimeout(()=>{el.remove();if(c.spark===el)c.spark=null;},1450);
  }
+
  function preload(){
    if(loading||queue.length>=12||layer.hidden||document.hidden||retry)return;
    if(!sheets.length)sheets=shuffle(landscapeCounts.length);
@@ -1123,7 +1220,7 @@ renderSeriesOrderSettings();
    if(layer.hidden||document.hidden)return;
    const w=layer.clientWidth,h=layer.clientHeight,mobile=w<=700;
    const gallery=viewer.open;
-   if(gallery&&motion===5){if(!slideTimer&&!slideBusy&&(!cards.length||!reduced.matches))advanceSlide();return;}
+   if(gallery&&motion===5){if(!slideTimer&&!slideBusy)advanceSlide();return;}
    const across=Math.max(3,Math.min(9,Math.round(w/215)));
    const viewport=Math.max(1,window.innerHeight);
    const rows=gallery?Math.max(2,Math.min(6,Math.round(h/(w/across*1.38)))):
@@ -1237,7 +1334,7 @@ renderSeriesOrderSettings();
  }
  function stop(){cancelAnimationFrame(frame);frame=previous=0;}
  function reset(){
-   stop();stopSlides();pageHeight=0;generation++;loading=false;clearTimeout(retry);retry=0;cards=[];queue=[];sheets=[];layer.replaceChildren();start();
+   stop();stopSlides();pageHeight=0;generation++;loading=false;clearTimeout(retry);retry=0;cards=[];queue=[];sheets=[];layer.replaceChildren();syncGlow();start();
  }
  function apply(save,modeChanged=false){
    const active=viewer.open||(enabled&&Number(range.value)>0);
@@ -1308,6 +1405,7 @@ renderSeriesOrderSettings();
  }
  function stopSlides(){
    clearTimeout(slideTimer);slideTimer=0;slideBusy=false;
+   if(cards[0]?.el.classList.contains("slide-photo"))cards[0].el.getAnimations().forEach(a=>a.cancel());
    slideController?.abort();slideController=null;
  }
  async function advanceSlide(){
@@ -1324,29 +1422,44 @@ renderSeriesOrderSettings();
    if(!active())return;
    if(img){
      const el=c?.el||document.createElement('canvas');
+     const center='translate(-50%,-50%)';
+     const rotate=async (from,to,easing)=>{
+       const transform=angle=>center+' perspective(1200px) rotateY('+angle+'deg)';
+       const half=el.animate([{transform:transform(from)},{transform:transform(to)}],{duration:380,easing,fill:'forwards'});
+       await half.finished.catch(()=>{});
+       half.cancel();
+     };
      if(c&&!reduced.matches){
-       const fade=el.animate([{opacity:1},{opacity:0}],{duration:250,fill:'forwards'});
-       await fade.finished.catch(()=>{});fade.cancel();if(!active())return;
+       await rotate(0,90,'ease-in');
+       if(!active())return;
      }
      drawImageHD(el,img);el.dataset.photo=id;
-     const w=Math.min(layer.clientWidth*.86,layer.clientHeight*.85*el.width/el.height,el.width,820);
-     el.style.width=w+'px';el.style.transform='translate(-50%,-50%)';el.style.left=el.style.top='50%';
-     if(!c){el.className='slide-photo';el.tabIndex=0;el.setAttribute('role','button');el.setAttribute('aria-label','写真を拡大');cards.push({id,el});layer.append(el);}
-     else c.id=id;
-     if(!reduced.matches)el.animate([{opacity:0},{opacity:1}],{duration:250});
+     const width=Math.min(layer.clientWidth*.86,layer.clientHeight*.85*el.width/el.height,el.width,820);
+     el.style.width=width+'px';el.style.transform=center;el.style.left=el.style.top='50%';
+     if(!c){
+       el.className='slide-photo';el.setAttribute('role','img');el.setAttribute('aria-label','スライド写真');
+       cards.push({id,el,width});layer.append(el);
+     }else{c.id=id;c.width=width;}
+     syncGlow();
+     if(c&&!reduced.matches){
+       await rotate(-90,0,'ease-out');
+       if(!active())return;
+     }
+     sparkle(cards[0]);
    }
    slideBusy=false;
-   if(!reduced.matches||!img)slideTimer=setTimeout(advanceSlide,img?2750:1500);
+   slideTimer=setTimeout(advanceSlide,img?(reduced.matches?3000:2240):1500);
  }
  function dismissZoom(){
    cancelDetail();zoomToken++;selectedId=null;
-   zoom.hidden=true;zoom.removeAttribute("aria-busy");
+   zoom.hidden=true;syncGlow();zoom.removeAttribute("aria-busy");
    layer.inert=false;
    exit.inert=false;motionButton.inert=false;
    if(viewer.open)(selected?.isConnected?selected:exit).focus({preventScroll:true});
    selected=null;
  }
  function enlarge(photo){
+   if(motion===5)return;
    // Hide the snapshot during loading. It is only shown if the detail request fails.
    zoom.setAttribute('aria-busy','true');
    cancelDetail();zoomToken++;selected=photo;selectedId=photo.dataset.photo;
@@ -1355,19 +1468,20 @@ renderSeriesOrderSettings();
    copy.getContext('2d').drawImage(photo,0,0);
    copy.style.setProperty('--ratio',dimensions[selectedId*2]/dimensions[selectedId*2+1]);
    layer.inert=true;exit.inert=true;motionButton.inert=true;
-   zoom.hidden=false;loadDetail();zoom.focus({preventScroll:true});
+   zoom.hidden=false;syncGlow();loadDetail();zoom.focus({preventScroll:true});
  }
  document.getElementById('showPhotos').onclick=()=>{
    layer.removeAttribute('aria-hidden');
    viewer.append(layer);viewer.showModal();apply(false,true);
  };
  viewer.onclick=e=>{
+   if(motion===5&&e.target!==viewer&&e.target!==exit)return;
    if(!zoom.hidden){dismissZoom();return;}
    if(e.target.parentElement===layer&&e.target.tagName==="CANVAS"){enlarge(e.target);return;}
    viewer.close();
  };
  layer.addEventListener('keydown',e=>{
-   if(viewer.open&&(e.key==='Enter'||e.key===' ')){
+   if(viewer.open&&motion!==5&&(e.key==='Enter'||e.key===' ')){
      e.preventDefault();enlarge(e.target);
    }
  });
