@@ -773,7 +773,7 @@ html.dark{--fav-bg:#362e43;--fav-line:#6a5b7b;--fav-check:#b59bce}
 <dialog id="photoViewer" aria-label="写真だけ表示"><button id="photoExit" type="button" autofocus>閉じる ×</button><button id="photoMotion" type="button">表示切替</button>
 <button type="button" id="glowMark" hidden>☆ 光らせる</button><span id="photoHint">写真をタップして拡大</span>
 <button id="photoZoom" type="button" hidden aria-label="拡大表示を閉じる"><canvas></canvas></button></dialog>
-<header><div class="wrap"><div class="app-title-row"><h1>乃木坂46 生写真管理</h1><span class="app-version">ver.62</span></div><p>開封結果を記録して、封入構成・メンバー頻度・同時封入・パック間の類似度を分析。</p></div></header>
+<header><div class="wrap"><div class="app-title-row"><h1>乃木坂46 生写真管理</h1><span class="app-version">ver.63</span></div><p>開封結果を記録して、封入構成・メンバー頻度・同時封入・パック間の類似度を分析。</p></div></header>
 <div class="wrap">
 <nav>
 <button class="active" data-tab="inventory">所持生写真一覧</button><button data-tab="record">開封記録</button><button data-tab="overview">全体分析</button><button data-tab="members">メンバー分析</button><button data-tab="pairs">同時封入分析</button><button data-tab="cover">表紙メンバー分析</button><button data-tab="packs">パック比較</button><button data-tab="settings">設定・データ</button>
@@ -1107,7 +1107,9 @@ renderSeriesOrderSettings();
  const byId=id=>document.getElementById(id);
  const mark=byId('glowMark'),preview=byId('glowPreview'),field=byId('glowNumber'),toggleGlow=byId('glowToggle'),list=byId('glowList');
  let previewId=0,previewSheet=-1,previewImage;
- const automatic=id=>!!idName(id)&&state.favoriteMembers.includes(idName(id));
+ const alwaysGlow=new Set(["掛橋沙耶香","久保史緒里","阪口珠美","山下美月","星野みなみ","早川聖来","北川悠理","北野日奈子","矢久保美緒","齋藤飛鳥"]);
+ function automatic(id){const name=idName(id);return !!name&&(alwaysGlow.has(name)||state.favoriteMembers.includes(name));}
+ const glowReason=id=>alwaysGlow.has(idName(id))?'自動で光る対象のメンバーです':'お気に入りメンバーのため自動で光ります';
  // Slot numbers remain stable for HD ranges, image sheets and saved glow selections.
  const assignmentKey='nogiPhotoNames.hd60.v1';
  const originals=Array.from(photoMembers,ch=>people[ch.charCodeAt(0)-256]);
@@ -1199,9 +1201,9 @@ renderSeriesOrderSettings();
  function markButton(button,id){
    const on=manual.has(id),auto=automatic(id);
    button.setAttribute('aria-pressed',String(on));
-   button.textContent=on?'★ 追加を解除':auto?'★ お気に入り':'☆ 光らせる';
+   button.textContent=on?'★ 追加を解除':auto?(alwaysGlow.has(idName(id))?'★ 自動点灯':'★ お気に入り'):'☆ 光らせる';
    button.disabled=auto&&!on;
-   button.title=auto?'お気に入りメンバーのため自動で光ります':'この写真の光る演出を切り替える';
+   button.title=auto?glowReason(id):'この写真の光る演出を切り替える';
  }
  function syncGlow(){
    const id=currentPhoto();
@@ -1247,7 +1249,7 @@ renderSeriesOrderSettings();
      if(id!==previewId||image!==previewImage)return;
      paint({el:preview,width:160},{id,sheet,cell,image});
      preview.style.width='auto';preview.hidden=false;
-     status.textContent=automatic(id)?'お気に入りメンバーのため自動で光ります。':'';
+     status.textContent=automatic(id)?glowReason(id)+'。':'';
      syncGlow();
    }).catch(()=>{if(id===previewId&&image===previewImage){previewImage=null;status.textContent='写真を読み込めませんでした。もう一度選択してください。';}});
  }

@@ -25,6 +25,11 @@ def main():
             page.locator("#findPhoto").click()
             page.wait_for_function("glowPreview.dataset.photo==='伊藤理々杏_1'")
             assert page.locator("#nameEditor").is_hidden()
+            page.locator("#glowNumber").fill("久保史緒里_1")
+            page.locator("#findPhoto").click()
+            page.wait_for_function("glowPreview.dataset.photo==='久保史緒里_1'")
+            assert page.locator("#glowToggle").is_disabled()
+            assert "自動" in page.locator("#glowToggle").inner_text()
             page.evaluate("document.getElementById('showPhotos').click()")
             page.locator("#photoLayer canvas").first.wait_for(timeout=30000)
             boxes=[]
