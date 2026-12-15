@@ -18,7 +18,8 @@ def main():
             for w,h,style in [(256,366,45),(256,366,180),(320,224,90),(518,740,130)]:
                 page.locator("#photoLayer canvas").first.evaluate("""(el,p)=>{el.width=p[0];el.height=p[1];el.style.width=p[2]+'px';el.click()}""",[w,h,style])
                 z=page.locator("#photoZoom canvas")
-                assert z.is_visible()
+                z.wait_for(state="visible",timeout=20000)
+                assert page.locator("#photoZoom").get_attribute("aria-busy")=="false"
                 box=z.bounding_box();boxes.append((box["width"],box["height"]))
                 vp=page.viewport_size
                 assert box["x"]>=-1 and box["y"]>=-1 and box["x"]+box["width"]<=vp["width"]+1 and box["y"]+box["height"]<=vp["height"]+1,box

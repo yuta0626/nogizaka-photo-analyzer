@@ -666,6 +666,15 @@ html:has(#photoViewer[open]){overflow:hidden}
 #photoZoom:has(#photoCaption:not([hidden])) canvas{max-height:calc(88vh - 60px)}
 #photoCaption{color:white;font-size:clamp(13px,2.5vw,18px);line-height:1.4;text-align:center;max-width:92vw;overflow-wrap:anywhere;text-shadow:0 1px 5px #000}
 #photoCaption[hidden]{display:none}
+#photoZoom[aria-busy="true"] :is(canvas,#photoCaption){visibility:hidden}
+#photoZoom[aria-busy="true"]::after{content:"読み込み中…";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);padding:8px 14px;border-radius:16px;color:white;background:#15121dcc;font-size:14px;animation:photoWait .32s step-end}
+@keyframes photoWait{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:no-preference){
+ #photoZoom:not([hidden]){animation:photoDim .2s ease-out}
+ #photoZoom[aria-busy="false"] canvas{animation:photoReveal .2s ease-out}
+ @keyframes photoDim{from{background-color:transparent}}
+ @keyframes photoReveal{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
+}
 #photoZoom:focus-visible{outline-offset:-4px}
 #photoViewer:has(#photoZoom:not([hidden])) :is(#photoExit,#photoHint,#photoMotion){visibility:hidden}
 .dark input::placeholder,.dark textarea::placeholder{color:#a79bb5}
@@ -734,7 +743,7 @@ html.dark{--fav-bg:#362e43;--fav-line:#6a5b7b;--fav-check:#b59bce}
 <dialog id="photoViewer" aria-label="写真だけ表示"><button id="photoExit" type="button" autofocus>閉じる ×</button><button id="photoMotion" type="button">表示切替</button>
 <span id="photoHint">写真をタップして拡大</span>
 <button id="photoZoom" type="button" hidden aria-label="拡大表示を閉じる"><canvas></canvas><span id="photoCaption" hidden></span></button></dialog>
-<header><div class="wrap"><div class="app-title-row"><h1>乃木坂46 生写真管理</h1><span class="app-version">ver.58</span></div><p>開封結果を記録して、封入構成・メンバー頻度・同時封入・パック間の類似度を分析。</p></div></header>
+<header><div class="wrap"><div class="app-title-row"><h1>乃木坂46 生写真管理</h1><span class="app-version">ver.59</span></div><p>開封結果を記録して、封入構成・メンバー頻度・同時封入・パック間の類似度を分析。</p></div></header>
 <div class="wrap">
 <nav>
 <button class="active" data-tab="inventory">所持生写真一覧</button><button data-tab="record">開封記録</button><button data-tab="overview">全体分析</button><button data-tab="members">メンバー分析</button><button data-tab="pairs">同時封入分析</button><button data-tab="cover">表紙メンバー分析</button><button data-tab="packs">パック比較</button><button data-tab="settings">設定・データ</button>
@@ -1230,7 +1239,15 @@ renderSeriesOrderSettings();
    detailController=null;
    detailReady=false;
  }
- // Keep the visible card while the selected crop loads. Never retain a whole pack.
+ // Keep only the most recent decoded photos, never a whole pack.
+ const detailCache=new Map();
+ function drawDetail(id,image){
+   detailCache.delete(id);
+   detailCache.set(id,image);
+   if(detailCache.size>12)detailCache.delete(detailCache.keys().next().value);
+   zoomCanvas.width=image.naturalWidth;zoomCanvas.height=image.naturalHeight;
+   zoomCanvas.getContext('2d').drawImage(image,0,0);
+ }
  async function loadDetail(){
    const id=selectedId, token=zoomToken;
    const controller=detailController=new AbortController();
@@ -1238,6 +1255,8 @@ renderSeriesOrderSettings();
    const timer=setTimeout(()=>controller.abort(),15000);
    let objectURL;
    try{
+     const cached=detailCache.get(id);
+     if(cached){drawDetail(id,cached);return;}
      if(!detailIndex){
        const response=await fetch('hd58/index.json',{signal:controller.signal});
        if(!response.ok)return;
@@ -1262,14 +1281,14 @@ renderSeriesOrderSettings();
      if(!active())return;
      const w=image.naturalWidth,h=image.naturalHeight;
      if(!w||!h||Math.abs(w/h/(zoomCanvas.width/zoomCanvas.height)-1)>.02)return;
-     zoomCanvas.width=w;zoomCanvas.height=h;
-     zoomCanvas.getContext('2d').drawImage(image,0,0);
+     drawDetail(id,image);
    }catch{/* Keep the snapshot and allow the verified shop fallback. */}
    finally{
      clearTimeout(timer);
      if(objectURL)URL.revokeObjectURL(objectURL);
      if(active()){
        detailController=null;detailReady=true;
+       zoom.setAttribute('aria-busy','false');
        loadHighResolution();
      }
    }
@@ -1313,14 +1332,15 @@ renderSeriesOrderSettings();
  }
  function dismissZoom(){
    cancelDetail();zoomToken++;hdRequest=null;selectedId=null;updateCaption();
-   zoom.hidden=true;
+   zoom.hidden=true;zoom.removeAttribute("aria-busy");
    layer.inert=false;
    exit.inert=false;motionButton.inert=false;
    if(viewer.open)(selected?.isConnected?selected:exit).focus({preventScroll:true});
    selected=null;
  }
  function enlarge(photo){
-   // Snapshot the visible face so that later flips cannot change the enlarged image.
+   // Hide the snapshot during loading. It is only shown if the detail request fails.
+   zoom.setAttribute('aria-busy','true');
    cancelDetail();zoomToken++;hdRequest=null;selected=photo;selectedId=photo.dataset.photo;updateCaption();loadLabels();
    const copy=zoom.querySelector('canvas');
    copy.width=photo.width;copy.height=photo.height;
