@@ -773,7 +773,7 @@ html.dark{--fav-bg:#362e43;--fav-line:#6a5b7b;--fav-check:#b59bce}
 <dialog id="photoViewer" aria-label="写真だけ表示"><button id="photoExit" type="button" autofocus>閉じる ×</button><button id="photoMotion" type="button">表示切替</button>
 <button type="button" id="glowMark" hidden>☆ 光らせる</button><span id="photoHint">写真をタップして拡大</span>
 <button id="photoZoom" type="button" hidden aria-label="拡大表示を閉じる"><canvas></canvas></button></dialog>
-<header><div class="wrap"><div class="app-title-row"><h1>乃木坂46 生写真管理</h1><span class="app-version">ver.63</span></div><p>開封結果を記録して、封入構成・メンバー頻度・同時封入・パック間の類似度を分析。</p></div></header>
+<header><div class="wrap"><div class="app-title-row"><h1>乃木坂46 生写真管理</h1><span class="app-version">ver.64</span></div><p>開封結果を記録して、封入構成・メンバー頻度・同時封入・パック間の類似度を分析。</p></div></header>
 <div class="wrap">
 <nav>
 <button class="active" data-tab="inventory">所持生写真一覧</button><button data-tab="record">開封記録</button><button data-tab="overview">全体分析</button><button data-tab="members">メンバー分析</button><button data-tab="pairs">同時封入分析</button><button data-tab="cover">表紙メンバー分析</button><button data-tab="packs">パック比較</button><button data-tab="settings">設定・データ</button>
@@ -844,6 +844,12 @@ html.dark{--fav-bg:#362e43;--fav-line:#6a5b7b;--fav-check:#b59bce}
 <span id="glowCount" aria-live="polite"></span><select aria-label="追加した写真を見る" id="glowList"></select></div></details></div>
 <div class="card" style="background:#faf9ff;margin:12px 0"><h2>シリーズ管理</h2><div class="row"><button class="btn danger" id="deleteSeries">選択中のシリーズを削除</button></div><div class="row" style="margin-top:10px"><div class="field"><label for="editSeriesName">選択中のシリーズ名を編集</label><input id="editSeriesName" placeholder="新しいシリーズ名" /></div><button class="btn secondary" id="renameSeries">シリーズ名を保存</button></div><div class="row" style="margin-top:10px"><div class="field"><label for="newSeriesName">新しいシリーズ名</label><input id="newSeriesName" placeholder="例：2026 Halloween" /></div><button class="btn" id="addSeries">新規シリーズを追加</button></div><p class="muted" style="margin-bottom:0">シリーズ名は自由に設定できます。シリーズの選択と開封結果の表示／非表示は「開封記録」タブで行います。非表示にしても記録は削除されず、分析・所持枚数には反映されます。</p></div>
 <div class="card"><h2>シリーズの表示順</h2><p class="muted">ここで順番を変更すると、所持生写真一覧や設定・データ内のシリーズ選択プルダウンに反映されます。開封記録のシリーズ順も同じ順番になります。データや記録内容は変更されません。</p><div class="row"><div class="field"><label for="seriesOrderSelect">並び替えるシリーズ</label><select id="seriesOrderSelect"></select></div><button type="button" class="btn secondary" id="moveSeriesUp">↑ 上へ</button><button type="button" class="btn secondary" id="moveSeriesDown">↓ 下へ</button></div><p class="muted" id="seriesOrderHint" style="margin-bottom:0">シリーズを選び、上下ボタンで順番を変更してください。</p></div><div class="card"><h2>シリーズごとのメンバー設定</h2><p class="muted">シリーズを選んで、そのシリーズで登場するメンバーを1行に1人ずつ設定します。開封記録のメンバー選択肢と所持生写真一覧に反映されます。お気に入りに設定したメンバーは、開封記録のメンバー欄を落ち着いた紫色で強調します。</p><div class="row"><div class="field"><label for="memberSeries">シリーズ</label><select id="memberSeries"></select></div></div><textarea id="seriesMemberNames" style="margin-top:10px" placeholder="1行に1人ずつ入力"></textarea><div class="row" style="margin-top:10px"><button class="btn" id="saveSeriesMembers">このシリーズのメンバーを保存</button><button class="btn secondary" id="resetSeriesMembers">全メンバー設定に戻す</button></div></div><div class="card"><h2>お気に入りメンバー設定（全シリーズ共通）</h2><p class="muted">お気に入りはシリーズ共通です。ここで選択すると、開封記録のメンバー欄が色付きになり、所持生写真一覧のお気に入り表示・絞り込みにも反映されます。所持生写真一覧から個別に設定する必要はありません。</p><div id="favoriteMemberSettings" class="favorite-member-settings"></div></div><div class="card"><h2>全体のメンバー一覧（分析用）</h2><p class="muted">全シリーズの分析で使用するメンバー一覧です。通常はシリーズごとの設定を使ってください。</p><textarea id="memberNames"></textarea><div class="row" style="margin-top:10px"><button class="btn" id="saveMembers">分析用メンバー一覧を保存</button><button class="btn secondary" id="resetMembers">公式掲載の初期メンバーに戻す</button></div></div>
+<div class="card"><h2>写真設定の引き継ぎ</h2>
+<p class="muted">手動で光らせる写真、手動登録したメンバー名、お気に入り、背景写真の表示・濃さ、鑑賞モードの動き方、ダークモードをまとめて移せます。開封記録や所持枚数は変わりません。</p>
+<div class="row"><button type="button" class="btn" id="exportPhotos">写真設定を書き出す</button>
+<button type="button" class="btn secondary" id="loadPhotos">写真設定を読み込む</button>
+<input type="file" id="importPhotos" hidden accept=".json,application/json"></div>
+<p class="muted" id="photoTransfer" role="status">別の端末で読み込むと、その端末の写真設定を置き換えます。今の設定を残すには、先に書き出してください。</p></div>
 <div class="card"><h2>データのバックアップ</h2><p class="muted">JSONで保存・復元できます。CSVは記録済みの50枚以上のデータを表計算ソフトで分析するのに便利です。</p><div class="row"><button class="btn" id="exportJson">JSONを書き出す</button><button class="btn secondary" id="exportCsv">CSVを書き出す</button><div class="field"><label>JSONファイルを読み込む</label><input type="file" id="importJson" accept=".json,application/json"></div></div></div>
 <div class="card"><h2>分析上の注意</h2><ul class="muted"><li>シリーズごとにポーズ種類数が3〜5種類で異なるため、ポーズの単純な全体割合は封入対象の違いを含みます。ポーズの対象パック数はシリーズごとの設定差を含みます。出現率を単純比較するのではなく、対象パック数と記録枚数を合わせて確認してください。</li><li>記録数が少ない場合は偶然の偏りが大きく出ます。</li><li>同時封入はパック単位の観測です。カード配置順が不明なら、封入順や隣接関係は分析できません。</li><li>次のパックの確率は、封入方式が分からない限り過去の頻度から正確には予測できません。</li><li>全体分析はシリーズを合算します。シリーズ間で封入条件が異なる場合、全体の頻度は参考値として解釈してください。</li></ul></div>
 </section>
@@ -1033,7 +1039,7 @@ document.getElementById('saveSeriesMembers').onclick=()=>{const sr=state.series.
 document.getElementById('resetSeriesMembers').onclick=()=>{const sr=state.series.find(x=>x.id===document.getElementById('memberSeries').value)||currentSeries();if(confirm('このシリーズのメンバーを全体のメンバー一覧に戻しますか？')){sr.members=state.members.slice();persist();renderSeriesMemberSettings();renderFavoriteMemberSettings();renderEditor();renderInventory();render();}};
 document.getElementById('saveMembers').onclick=()=>{const arr=document.getElementById('memberNames').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);if(!arr.length){alert('メンバー名を1人以上入力してください。');return;}if(arr.length>100){alert('メンバー数は100人以下にしてください。');return;}state.members=arr;state.favoriteMembers=state.favoriteMembers.filter(m=>arr.includes(m));persist();renderFavoriteMemberSettings();renderEditor();renderInventory();render();alert('メンバー一覧を保存しました。');};
 document.getElementById('resetMembers').onclick=()=>{if(confirm('メンバー一覧を仮名に戻しますか？')){state.members=defaultMembers.slice();state.favoriteMembers=state.favoriteMembers.filter(m=>state.members.includes(m));document.getElementById('memberNames').value=state.members.join('\n');persist();renderFavoriteMemberSettings();renderEditor();renderInventory();render();}};
-function download(name,content,type){const a=document.createElement('a'),url=URL.createObjectURL(new Blob([content],{type}));a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);}
+function download(name,content,type){const a=document.createElement('a'),url=URL.createObjectURL(new Blob([content],{type}));a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);}
 document.getElementById('exportJson').onclick=()=>download('nogizaka-photo-data.json',JSON.stringify(state,null,2),'application/json');
 document.getElementById('exportCsv').onclick=()=>{const rows=[['series','pack','cover_member_auto_from_slot_1','slot','member','pose']];state.series.forEach(sr=>sr.packs.forEach((p,i)=>p.forEach((c,j)=>{if(c.member||c.pose)rows.push([sr.name,i+1,(p[0]&&p[0].member&&p[0].pose)?p[0].member:'',j+1,c.member,c.pose])}))); const csv=rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\r\n');download('nogizaka-photo-data.csv','\ufeff'+csv,'text/csv;charset=utf-8');};
 document.getElementById('importJson').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.members)||(!Array.isArray(d.packs)&&!Array.isArray(d.series)))throw Error('形式');if(!confirm('現在の記録を読み込んだデータで置き換えますか？'))return;normalizeSeriesData(d);persist();document.getElementById('packCount').value=String(Math.max(1,Math.min(500,currentSeries().packs.length||10)));document.getElementById('memberNames').value=state.members.join('\n');renderSeriesMemberSettings();renderFavoriteMemberSettings();renderEditor();renderInventory();render();alert('データを読み込みました。');}catch(err){alert('読み込めませんでした。対応するJSONファイルを選んでください。');}e.target.value='';};
@@ -1456,6 +1462,70 @@ renderSeriesOrderSettings();
    if(modeChanged||layer.hidden===active){layer.hidden=!active;reset();}
    if(save)try{localStorage.setItem(key,JSON.stringify({on:enabled,density:Number(range.value)}));}catch{}
  }
+ const transferType='nogiPhotoSettings.hd60.v1';
+ const photoInput=byId('importPhotos'),statusText=byId('photoTransfer');
+ byId('exportPhotos').onclick=()=>{
+   const data={type:transferType,glow:[...manual],names:[...assignments],favorites:[...state.favoriteMembers],
+     on:enabled,density:Number(range.value),motion,dark:document.documentElement.classList.contains('dark')};
+   download('nogizaka-photo-settings.json',JSON.stringify(data),'application/json');
+ };
+ byId('loadPhotos').onclick=()=>photoInput.click();
+ function validTransfer(d){
+   return d?.type===transferType&&['on','dark'].every(k=>typeof d[k]==='boolean')&&
+     Number.isInteger(d.density)&&d.density>=Number(range.min)&&d.density<=Number(range.max)&&
+     Number.isInteger(d.motion)&&d.motion>=0&&d.motion<motionModes.length&&
+     Array.isArray(d.glow)&&d.glow.every(validId)&&new Set(d.glow).size===d.glow.length&&
+     Array.isArray(d.names)&&d.names.every(pair=>Array.isArray(pair)&&pair.length===2&&validId(pair[0])&&
+       !originals[pair[0]]&&typeof pair[1]==='string'&&usable(pair[1])&&cleanName(pair[1])===pair[1])&&
+     new Map(d.names).size===d.names.length&&Array.isArray(d.favorites)&&
+     d.favorites.every(n=>typeof n==='string'&&n.trim())&&new Set(d.favorites).size===d.favorites.length;
+ }
+ function saveTransfer(d){
+   // Only change favorites in the receiving device's own records.
+   const raw=localStorage.getItem(KEY);
+   if(raw!==null&&raw!==lastPersistedSnapshot)throw Error('別のタブで記録が更新されました。ページを再読み込みしてください。');
+   const next={...(raw===null?state:JSON.parse(raw)),favoriteMembers:d.favorites};
+   const writes=[[glowKey,JSON.stringify(d.glow)],[assignmentKey,JSON.stringify(d.names)],
+     [key,JSON.stringify({on:d.on,density:d.density})],['nogiPhotoMotion.v1',String(d.motion)],
+     ['nogiPhotoTheme',d.dark?'dark':'light'],[KEY,JSON.stringify(next)]];
+   const previous=[];
+   try{
+     for(const [k,v] of writes){
+       const old=localStorage.getItem(k);
+       if(old===v)continue;
+       localStorage.setItem(k,v);
+       previous.push([k,old]);
+     }
+   }catch{
+     let failed=false;
+     for(const [k,v] of previous.reverse()){
+       try{if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);}catch{failed=true;}
+     }
+     throw Error(failed?'保存中にエラーが発生しました。写真設定を確認してください。':'保存できませんでした。ブラウザーの空き容量と保存設定を確認してください。');
+   }
+   lastPersistedSnapshot=JSON.stringify(next);
+   state.favoriteMembers=d.favorites;
+   manual.clear();d.glow.forEach(id=>manual.add(id));assignments=new Map(d.names);
+   enabled=d.on;range.value=d.density;motion=d.motion;
+   document.documentElement.classList.toggle('dark',d.dark);
+   syncTheme();syncMotion();refreshCodes();fillScopes();showList();selectSlot(previewId);
+   renderFavoriteMemberSettings();renderEditor();renderInventory();apply(false,true);
+ }
+ photoInput.onchange=async()=>{
+   const file=photoInput.files[0];photoInput.value='';
+   if(!file)return;
+   let d;
+   try{
+     d=JSON.parse(await file.text());
+     if(!validTransfer(d))throw Error();
+   }catch{alert('写真設定を読み込めません。「写真設定を書き出す」で保存したJSONファイルを選んでください。');return;}
+   const counts='手動点灯 '+d.glow.length+'枚、手動登録 '+d.names.length+'枚、お気に入り '+d.favorites.length+'人';
+   const missing=d.favorites.filter(n=>!state.members.includes(n)).length;
+   const note=missing?'\nこの端末のメンバー一覧にないお気に入り'+missing+'人も保存します。一覧には追加しません。':'';
+   if(!confirm(counts+note+'\n表示設定も含め、この端末の写真設定を置き換えますか？\n開封記録と所持枚数は変わりません。'))return;
+   try{saveTransfer(d);statusText.textContent='写真設定を読み込みました。'+counts+note;}
+   catch(err){alert(err.message);}
+ };
  const zoom=document.getElementById('photoZoom'), exit=document.getElementById('photoExit');
  const theme=document.getElementById('themeSwitch');
  function syncTheme(){
