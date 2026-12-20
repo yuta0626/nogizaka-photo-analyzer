@@ -11,12 +11,8 @@ def main():
             ctx=browser.new_context(**opts,reduced_motion="reduce")
             page=ctx.new_page()
             page.goto(f"http://127.0.0.1:{server.server_port}/",wait_until="domcontentloaded")
-            page.evaluate("document.querySelector('[data-tab=settings]').click();glowSettings.open=true")
-            page.locator("#glowPreview").wait_for(state="visible")
-            assert page.locator("#glowPreview").get_attribute("data-photo")=="1"
-            page.locator("#photoName").fill("テスト用")
-            page.locator("#savePhotoName").click()
-            page.wait_for_function("glowPreview.dataset.photo==='テスト用_1'")
+            page.evaluate("document.querySelector('[data-tab=settings]').click()")
+            assert page.locator("#glowSettings").count()==0
             page.evaluate("document.querySelector('[data-favorite-member]').click();themeSwitch.click();photoDensity.value=19;photoSwitch.click();photoMotion.click()")
             with page.expect_download() as event:
                 page.locator("#exportPhotos").click()
@@ -32,18 +28,8 @@ def main():
             assert target.evaluate("JSON.stringify(state.series)")==records
             target.reload(wait_until="domcontentloaded")
             assert target.evaluate("state.favoriteMembers.length===1 && document.documentElement.classList.contains('dark') && photoDensity.disabled && photoDensity.value==='19' && localStorage.getItem('nogiPhotoMotion.v1')==='1'")
-            assert target.evaluate("JSON.parse(localStorage.getItem('nogiPhotoNames.hd60.v1'))[0][1]==='テスト用'")
             other.close()
             page.evaluate("photoSwitch.click();themeSwitch.click();for(let i=0;i<5;i++)photoMotion.click()")
-            page.locator("#clearPhotoName").click()
-            page.wait_for_function("glowPreview.dataset.photo==='1'")
-            page.locator("#glowNumber").fill("伊藤理々杏_1")
-            page.locator("#findPhoto").click()
-            page.wait_for_function("glowPreview.dataset.photo==='伊藤理々杏_1'")
-            assert page.locator("#nameEditor").is_hidden()
-            page.locator("#glowNumber").fill("久保史緒里_1")
-            page.locator("#findPhoto").click()
-            page.wait_for_function("glowPreview.dataset.photo==='久保史緒里_1'")
             page.evaluate("document.getElementById('showPhotos').click()")
             page.locator("#photoLayer canvas").first.wait_for(timeout=30000)
             boxes=[]
@@ -59,7 +45,14 @@ def main():
                 assert page.evaluate("getComputedStyle(document.querySelector('#photoZoom canvas')).objectFit")=="contain"
                 page.evaluate("document.getElementById('photoZoom').click()")
             assert all(abs(a-boxes[0][0])<1 and abs(b-boxes[0][1])<1 for a,b in boxes),boxes
-            page.evaluate("for(let n=0;n<5;n++)document.getElementById('photoMotion').click()")
+            if engine.name=="webkit":
+                page.evaluate("for(let n=0;n<3;n++)photoMotion.click()")
+                page.wait_for_function("document.querySelectorAll('#photoLayer canvas').length===4")
+                centers=page.locator("#photoLayer canvas").evaluate_all("(nodes)=>nodes.map(n=>{const r=n.getBoundingClientRect();return [Math.round(r.x+r.width/2),Math.round(r.y+r.height/2)]})")
+                assert len({x for x,y in centers})==len({y for x,y in centers})==2,centers
+                page.evaluate("for(let n=0;n<2;n++)photoMotion.click()")
+            else:
+                page.evaluate("for(let n=0;n<5;n++)photoMotion.click()")
             page.wait_for_function("document.querySelector('#photoLayer canvas')?.width>320")
             assert page.locator("#photoLayer canvas").count()==1
             page.locator("#photoLayer .slide-photo").click()
