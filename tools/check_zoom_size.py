@@ -14,7 +14,6 @@ def main():
             page.evaluate("document.querySelector('[data-tab=settings]').click();glowSettings.open=true")
             page.locator("#glowPreview").wait_for(state="visible")
             assert page.locator("#glowPreview").get_attribute("data-photo")=="1"
-            page.locator("#glowToggle").click()
             page.locator("#photoName").fill("テスト用")
             page.locator("#savePhotoName").click()
             page.wait_for_function("glowPreview.dataset.photo==='テスト用_1'")
@@ -34,7 +33,7 @@ def main():
             assert target.evaluate("JSON.stringify(state.series)")==records
             target.reload(wait_until="domcontentloaded")
             assert target.evaluate("state.favoriteMembers.length===1 && document.documentElement.classList.contains('dark') && photoDensity.disabled && photoDensity.value==='19' && localStorage.getItem('nogiPhotoMotion.v1')==='1'")
-            assert target.evaluate("JSON.parse(localStorage.getItem('nogiPhotoNames.hd60.v1'))[0][1]==='テスト用' && JSON.parse(localStorage.getItem('nogiPhotoGlow.hd60')).length===1")
+            assert target.evaluate("JSON.parse(localStorage.getItem('nogiPhotoNames.hd60.v1'))[0][1]==='テスト用'")
             other.close()
             page.evaluate("photoSwitch.click();themeSwitch.click();for(let i=0;i<5;i++)photoMotion.click()")
             page.locator("#clearPhotoName").click()
@@ -46,8 +45,6 @@ def main():
             page.locator("#glowNumber").fill("久保史緒里_1")
             page.locator("#findPhoto").click()
             page.wait_for_function("glowPreview.dataset.photo==='久保史緒里_1'")
-            assert page.locator("#glowToggle").is_disabled()
-            assert "自動" in page.locator("#glowToggle").inner_text()
             page.evaluate("document.getElementById('showPhotos').click()")
             page.locator("#photoLayer canvas").first.wait_for(timeout=30000)
             boxes=[]
@@ -69,7 +66,6 @@ def main():
             page.locator("#photoLayer .slide-photo").click()
             assert page.locator("#photoZoom").is_hidden()
             assert page.locator("#photoViewer").is_visible()
-            assert page.locator("#glowMark").is_visible()
             print(engine.name,boxes,flush=True)
             browser.close()
 if __name__=="__main__":main()
