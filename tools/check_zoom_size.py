@@ -49,7 +49,8 @@ def main():
                 page.evaluate("for(let n=0;n<3;n++)photoMotion.click()")
                 page.wait_for_function("document.querySelectorAll('#photoLayer canvas').length===4")
                 centers=page.locator("#photoLayer canvas").evaluate_all("(nodes)=>nodes.map(n=>{const r=n.getBoundingClientRect();return [Math.round(r.x+r.width/2),Math.round(r.y+r.height/2)]})")
-                assert len({x for x,y in centers})==len({y for x,y in centers})==2,centers
+                vp=page.viewport_size
+                assert len({(x<vp["width"]/2,y<vp["height"]/2) for x,y in centers})==4,centers
                 page.evaluate("for(let n=0;n<2;n++)photoMotion.click()")
             else:
                 page.evaluate("for(let n=0;n<5;n++)photoMotion.click()")
