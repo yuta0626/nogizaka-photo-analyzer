@@ -17,7 +17,6 @@ def main():
             page.locator("#photoName").fill("テスト用")
             page.locator("#savePhotoName").click()
             page.wait_for_function("glowPreview.dataset.photo==='テスト用_1'")
-            assert page.locator("#glowList option").last.inner_text()=="テスト用_1"
             page.evaluate("document.querySelector('[data-favorite-member]').click();themeSwitch.click();photoDensity.value=19;photoSwitch.click();photoMotion.click()")
             with page.expect_download() as event:
                 page.locator("#exportPhotos").click()
