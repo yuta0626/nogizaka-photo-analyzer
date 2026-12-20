@@ -1138,7 +1138,6 @@ renderSeriesOrderSettings();
  }catch{}
  function idName(id){return originals[id]||assignments.get(id)||'';}
  function refreshCodes(){
-   d.glow=d.glow.filter(validId);d.names=d.names.filter(([id])=>validId(id));
    const counts=new Map(numbers);
    photoCodes.length=0;photoCodes.push(...baseCodes);
    for(const [slot,name] of assignments)photoCodes[slot]=issueCode(counts,name);
