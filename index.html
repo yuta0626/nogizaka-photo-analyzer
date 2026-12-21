@@ -757,7 +757,7 @@ html.dark{--fav-bg:#362e43;--fav-line:#6a5b7b;--fav-check:#b59bce}
 <dialog id="photoViewer" aria-label="写真だけ表示"><button id="photoExit" type="button" autofocus>閉じる ×</button><button id="photoMotion" type="button">表示切替</button>
 <span id="photoHint">写真をタップして拡大</span>
 <button id="photoZoom" type="button" hidden aria-label="拡大表示を閉じる"><canvas></canvas></button></dialog>
-<header><div class="wrap"><div class="app-title-row"><h1>乃木坂46 生写真管理</h1><span class="app-version">ver.67</span></div><p>開封結果を記録して、封入構成・メンバー頻度・同時封入・パック間の類似度を分析。</p></div></header>
+<header><div class="wrap"><div class="app-title-row"><h1>乃木坂46 生写真管理</h1><span class="app-version">ver.68</span></div><p>開封結果を記録して、封入構成・メンバー頻度・同時封入・パック間の類似度を分析。</p></div></header>
 <div class="wrap">
 <nav>
 <button class="active" data-tab="inventory">所持生写真一覧</button><button data-tab="record">開封記録</button><button data-tab="overview">全体分析</button><button data-tab="members">メンバー分析</button><button data-tab="pairs">同時封入分析</button><button data-tab="cover">表紙メンバー分析</button><button data-tab="packs">パック比較</button><button data-tab="settings">設定・データ</button>
@@ -1119,13 +1119,13 @@ renderSeriesOrderSettings();
    el.style.width=c.width+'px';el.style.height=c.el.offsetHeight+'px';
    if(c.rank!=null)el.style.zIndex=String(2*c.rank+1);
    if(slideshow){el.classList.add('slide-glints');el.style.left=el.style.top='50%';el.style.transform=c.el.style.transform;}
-   const count=slideshow?24:4+c.id%4;
+   const count=slideshow?9:4+c.id%4;
    for(let j=0;j<count;j++){
      const star=document.createElement('i'),p=(j/count+(c.id*.618034)%1)%1*4;
-     // Spread stars across a four-by-six grid, with variation inside each cell.
-     const x=slideshow?(j%4+rand(.18,.82))/4:p<1?p:p<2?1:p<3?3-p:0;
-     const y=slideshow?(Math.floor(j/4)+rand(.18,.82))/6:p<1?0:p<2?p-1:p<3?1:4-p;
-     if(slideshow)star.style.width=rand(13,32)+'px';
+     // Spread stars across a three-by-three grid, with variation inside each cell.
+     const x=slideshow?(j%3+rand(.18,.82))/3:p<1?p:p<2?1:p<3?3-p:0;
+     const y=slideshow?(Math.floor(j/3)+rand(.18,.82))/3:p<1?0:p<2?p-1:p<3?1:4-p;
+     if(slideshow)star.style.width=rand(12,25)+'px';
      star.style.left=x*100+'%';star.style.top=y*100+'%';
      star.style.animationDelay=(slideshow?rand(0,.65):j*.07)+'s';el.append(star);
    }
