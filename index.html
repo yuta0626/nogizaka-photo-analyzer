@@ -13,8 +13,8 @@ nav{position:sticky;top:0;z-index:1000;display:flex;gap:8px;flex-wrap:wrap;margi
 .panel-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.panel-heading h2{margin:0}.undo-button{padding:7px 11px;min-height:34px;white-space:nowrap}.panel-heading{margin-bottom:10px}main{padding:18px 0 50px}.panel{display:none}.panel.active{display:block}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px;box-shadow:0 3px 14px #20233408}
 h2{font-size:20px;margin:0 0 12px}h3{font-size:16px;margin:0 0 8px}.muted{color:var(--muted);font-size:13px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.stat{padding:15px;border:1px solid var(--line);border-radius:13px;background:#fff}.stat strong{display:block;font-size:27px;line-height:1.2;margin-top:5px}.stat span{font-size:12px;color:var(--muted)}
 label{font-size:13px;color:var(--muted);display:block;margin-bottom:5px}input,select,textarea{width:100%;border:1px solid #cfd3e0;border-radius:9px;padding:10px;font:inherit;background:#fff;color:var(--ink)}textarea{min-height:170px;resize:vertical}.row{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.field{flex:1;min-width:150px}.btn{border:0;background:var(--accent);color:white;padding:10px 14px;border-radius:9px;font-weight:700;cursor:pointer}.btn.secondary{background:#ece8fb;color:#4c359c}.btn.danger{background:#fff0f2;color:var(--bad);border:1px solid #ffd5dc}.btn:disabled{opacity:.5;cursor:not-allowed}
-.packgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.pack{border:1px solid var(--line);border-radius:12px;padding:13px;background:#fcfcff}.packhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.add-slot-row{display:flex;justify-content:flex-end;margin-top:10px}.add-slot-row button{font-size:12px;padding:6px 10px}.packhead strong{font-size:16px}.slot{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:8px;margin:8px 0;align-items:center}.slot>span{grid-column:1/-1}.slot select{min-width:0;padding:8px}.slot.favorite-member select[data-key="member"]{background:var(--fav-bg);border-color:var(--fav-line)}.slot.favorite-member>span{color:var(--muted);font-weight:600}.favorite-member-settings{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:7px}.favorite-member-option{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:8px;padding:8px;background:#fff}.favorite-member-option:has(input:checked){background:var(--fav-bg);border-color:var(--fav-line)}.favorite-member-option input{accent-color:var(--fav-check)}.inventory-form{display:grid;grid-template-columns:minmax(0,1fr) 150px auto;gap:10px;align-items:end}.inventory-list{display:grid;gap:8px}.inventory-item{display:grid;grid-template-columns:minmax(0,1fr) 120px auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px;background:#fff}.series-tabs{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0 14px}.series-tab{border:1px solid var(--line);border-radius:999px;background:#fff;padding:8px 13px;cursor:pointer;font-weight:650}.series-tab.active{background:var(--accent);color:#fff;border-color:var(--accent)}.inventory-table-wrap{overflow:auto;max-height:70vh;border:1px solid var(--line);border-radius:10px}.inventory-table{border-collapse:separate;border-spacing:0;width:max-content;min-width:100%;font-size:13px}.inventory-table th,.inventory-table td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:8px;text-align:center;background:#fff}.inventory-table th{position:sticky;top:0;background:#f5f4fb;z-index:2}.inventory-table .member-col{position:sticky;left:0;text-align:left;z-index:3;min-width:180px;background:#fff}.inventory-table thead .member-col{z-index:4;background:#f5f4fb;text-align:center}.member-cell{display:flex;align-items:center;gap:7px;white-space:nowrap}.member-name{display:inline-block;border-radius:5px;padding:3px 5px}.member-name.gen3,.inventory-table .member-col.gen3{background:#c9f0ff;color:#174b62}.member-name.gen4,.inventory-table .member-col.gen4{background:#ffe0bd;color:#70400e}.member-name.gen5,.inventory-table .member-col.gen5{background:#ffd9e8;color:#792b4b}.member-name.gen6,.inventory-table .member-col.gen6{background:#d8f5d0;color:#285b25}.inventory-table .member-col.gen3 .member-name,.inventory-table .member-col.gen4 .member-name,.inventory-table .member-col.gen5 .member-name,.inventory-table .member-col.gen6 .member-name{background:transparent;color:inherit;padding:0;border-radius:0}.inventory-table .member-col.gen3 .inv-lock,.inventory-table .member-col.gen3 .inv-fav,.inventory-table .member-col.gen4 .inv-lock,.inventory-table .member-col.gen4 .inv-fav,.inventory-table .member-col.gen5 .inv-lock,.inventory-table .member-col.gen5 .inv-fav,.inventory-table .member-col.gen6 .inv-lock,.inventory-table .member-col.gen6 .inv-fav{background-color:transparent;box-shadow:none;color:inherit}.inv-lock,.inv-fav{border:0;background:transparent;cursor:pointer;font-size:18px;padding:3px;line-height:1}.inv-lock.locked{color:#fff;background:#7457d9;border-radius:6px;box-shadow:0 0 0 1px #7457d9}.inv-lock:not(.locked){color:#167d55;background:#e8f7ef;border-radius:6px;box-shadow:0 0 0 1px #9bd6b7}.inv-fav{color:#c3c6d2}.inv-fav.on{color:#e3a008}.inv-qty{display:flex;align-items:center;justify-content:center;gap:5px;min-width:112px}.inv-qty button{border:1px solid #d6d2e6;background:#f6f3ff;border-radius:7px;min-width:27px;height:28px;cursor:pointer;font-weight:800}.inv-qty button:disabled,.inv-lock:disabled,.inv-fav:disabled{opacity:1;cursor:not-allowed}.inv-qty button:disabled{cursor:not-allowed}.inv-have:disabled{opacity:1;filter:none;cursor:not-allowed}.inv-stepper{display:flex;align-items:center;gap:9px;padding:3px 2px}.inv-qty button{min-width:27px;height:28px;font-size:14px;touch-action:manipulation}.inv-qty{gap:5px}.inv-count{min-width:18px}
-.inv-count{min-width:20px;font-weight:750}.inv-count.zero{color:#b8bdc8;font-weight:500}.inventory-table td.inv-empty{background:#fafafd}.inventory-table td.inv-empty .inv-qty button{background:#fafafa;color:#b8bdc8;border-color:#ececf1}.inv-pose-head{min-width:140px}.pose-settings{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}@media(max-width:720px){.slot{grid-template-columns:72px minmax(0,1fr) 100px}.inventory-form,.inventory-item{grid-template-columns:minmax(0,1fr) 100px}.inventory-item button{grid-column:1/-1}.pose-settings{grid-template-columns:repeat(2,minmax(0,1fr))}}.slot select{min-width:0;padding:8px}.slot.favorite-member select[data-key="member"]{background:var(--fav-bg);border-color:var(--fav-line)}.slot.favorite-member>span{color:var(--muted);font-weight:600}.favorite-member-settings{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:7px}.favorite-member-option{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:8px;padding:8px;background:#fff}.favorite-member-option:has(input:checked){background:var(--fav-bg);border-color:var(--fav-line)}.favorite-member-option input{accent-color:var(--fav-check)}.tablewrap{overflow:auto;max-height:560px;border:1px solid var(--line);border-radius:10px}table{border-collapse:collapse;width:100%;font-size:13px;background:white}th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}th{background:#f5f4fb;position:sticky;top:0;z-index:1}tr:last-child td{border-bottom:0}.bar{height:8px;background:#eceaf5;border-radius:99px;overflow:hidden;min-width:70px}.bar i{display:block;height:100%;background:var(--accent);border-radius:99px}.pill{display:inline-block;background:var(--accent2);color:#4c359c;border-radius:999px;padding:3px 8px;font-size:12px}.inventory-total-line{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-top:7px}.inventory-total-line strong{font-size:22px;color:var(--accent)}.inventory-total-line span{font-size:12px;color:var(--muted)}.notice{background:#fff8e8;border:1px solid #f4dfad;color:#6d4b0b;border-radius:10px;padding:12px;font-size:13px}.success{color:var(--good)}.empty{padding:22px;text-align:center;color:var(--muted)}.small{font-size:12px}.matrix td{text-align:center}.matrix th:first-child{text-align:left}.matrix .heat{font-weight:700;border-radius:4px}
+.packgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.pack{border:1px solid var(--line);border-radius:12px;padding:13px;background:#fcfcff}.packhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.packhead strong{font-size:16px}.slot{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:8px;margin:8px 0;align-items:center}.slot>span{grid-column:1/-1}.inventory-table-wrap{overflow:auto;max-height:70vh;border:1px solid var(--line);border-radius:10px}.inventory-table{border-collapse:separate;border-spacing:0;width:max-content;min-width:100%;font-size:13px}.inventory-table th,.inventory-table td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:8px;text-align:center;background:#fff}.inventory-table th{position:sticky;top:0;background:#f5f4fb;z-index:2}.inventory-table .member-col{position:sticky;left:0;text-align:left;z-index:3;background:#fff}.inventory-table thead .member-col{z-index:4;background:#f5f4fb;text-align:center}.member-cell{display:flex;align-items:center;gap:7px;white-space:nowrap}.member-name{display:inline-block;border-radius:5px;padding:3px 5px}.member-name.gen3,.inventory-table .member-col.gen3{background:#c9f0ff;color:#174b62}.member-name.gen4,.inventory-table .member-col.gen4{background:#ffe0bd;color:#70400e}.member-name.gen5,.inventory-table .member-col.gen5{background:#ffd9e8;color:#792b4b}.member-name.gen6,.inventory-table .member-col.gen6{background:#d8f5d0;color:#285b25}.inventory-table .member-col.gen3 .member-name,.inventory-table .member-col.gen4 .member-name,.inventory-table .member-col.gen5 .member-name,.inventory-table .member-col.gen6 .member-name{background:transparent;color:inherit;padding:0;border-radius:0}.inventory-table .member-col.gen3 .inv-lock,.inventory-table .member-col.gen3 .inv-fav,.inventory-table .member-col.gen4 .inv-lock,.inventory-table .member-col.gen4 .inv-fav,.inventory-table .member-col.gen5 .inv-lock,.inventory-table .member-col.gen5 .inv-fav,.inventory-table .member-col.gen6 .inv-lock,.inventory-table .member-col.gen6 .inv-fav{background-color:transparent;box-shadow:none;color:inherit}.inv-lock,.inv-fav{border:0;background:transparent;cursor:pointer;font-size:18px;padding:3px;line-height:1}.inv-lock.locked{color:#fff;background:#7457d9;border-radius:6px;box-shadow:0 0 0 1px #7457d9}.inv-lock:not(.locked){color:#167d55;background:#e8f7ef;border-radius:6px;box-shadow:0 0 0 1px #9bd6b7}.inv-fav{color:#c3c6d2}.inv-fav.on{color:#e3a008}.inv-qty{display:flex;align-items:center;justify-content:center;gap:5px;min-width:112px}.inv-qty button{border:1px solid #d6d2e6;background:#f6f3ff;border-radius:7px;cursor:pointer;font-weight:800}.inv-qty button:disabled,.inv-lock:disabled,.inv-fav:disabled{opacity:1;cursor:not-allowed}.inv-qty button:disabled{cursor:not-allowed}.inv-qty button{min-width:27px;height:28px;font-size:14px;touch-action:manipulation}.inv-qty{gap:5px}.inv-count{}
+.inv-count{min-width:20px;font-weight:750}.inv-count.zero{color:#b8bdc8;font-weight:500}.inventory-table td.inv-empty{background:#fafafd}.inventory-table td.inv-empty .inv-qty button{background:#fafafa;color:#b8bdc8;border-color:#ececf1}.inv-pose-head{min-width:140px}.pose-settings{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}@media(max-width:720px){.slot{grid-template-columns:72px minmax(0,1fr) 100px}.pose-settings{grid-template-columns:repeat(2,minmax(0,1fr))}}.slot select{min-width:0;padding:8px}.slot.favorite-member select[data-key="member"]{background:var(--fav-bg);border-color:var(--fav-line)}.slot.favorite-member>span{color:var(--muted);font-weight:600}.favorite-member-settings{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:7px}.favorite-member-option{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:8px;padding:8px;background:#fff}.favorite-member-option:has(input:checked){background:var(--fav-bg);border-color:var(--fav-line)}.favorite-member-option input{accent-color:var(--fav-check)}.tablewrap{overflow:auto;max-height:560px;border:1px solid var(--line);border-radius:10px}table{border-collapse:collapse;width:100%;font-size:13px;background:white}th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}th{background:#f5f4fb;position:sticky;top:0;z-index:1}tr:last-child td{border-bottom:0}.pill{display:inline-block;background:var(--accent2);color:#4c359c;border-radius:999px;padding:3px 8px;font-size:12px}.inventory-total-line{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-top:7px}.inventory-total-line strong{font-size:22px;color:var(--accent)}.inventory-total-line span{font-size:12px;color:var(--muted)}.notice{background:#fff8e8;border:1px solid #f4dfad;color:#6d4b0b;border-radius:10px;padding:12px;font-size:13px}.empty{padding:22px;text-align:center;color:var(--muted)}.small{font-size:12px}.matrix td{text-align:center}.matrix th:first-child{text-align:left}
 @media(max-width:720px){.grid,.packgrid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.slot{grid-template-columns:minmax(0,1fr) 92px}.card{padding:14px}.wrap{padding:0 11px}}
 @media(max-width:600px){
  /* iPhone向け共通レイアウト：全タブで画面幅を超えにくくし、タップ領域も確保 */
@@ -32,32 +32,31 @@ label{font-size:13px;color:var(--muted);display:block;margin-bottom:5px}input,se
  .grid,.packgrid{grid-template-columns:minmax(0,1fr);gap:9px}.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.stat{padding:10px;border-radius:10px}.stat strong{font-size:22px}.stat span{font-size:11px}
  .pack{padding:9px}.packhead{gap:6px;align-items:flex-start}.packhead strong{font-size:14px}.slot{grid-template-columns:62px minmax(0,1fr) 88px;gap:5px;margin:6px 0}.slot>span{font-size:11px!important;min-width:0!important}.slot select{padding:7px 5px;font-size:12px}
  .favorite-member-settings{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.favorite-member-option{font-size:12px;padding:7px;gap:5px;min-width:0}.favorite-member-option span{overflow-wrap:anywhere}.favorite-member-option input{width:16px;height:16px;flex:0 0 16px}
- .series-tabs{gap:5px;margin:8px 0 10px}.series-tab{font-size:12px;padding:7px 10px}
+
  .inventory-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%}.inventory-actions .btn{font-size:11px;padding:8px 4px;min-width:0;min-height:38px}
  /* 所持一覧は縦型カードにせず、従来の表を画面幅内に圧縮 */
  .inventory-table-wrap{overflow:auto;max-height:70vh;width:100%;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;}
  .inventory-table{width:100%;min-width:0;table-layout:fixed;font-size:10px;}
  .inventory-table th,.inventory-table td{padding:4px 1px;overflow-wrap:anywhere;}
- .inventory-table .member-col{width:88px;min-width:0;max-width:88px;}
  .inventory-table .member-cell{gap:2px;white-space:normal;min-width:0;flex-wrap:wrap;align-items:center}
  .inventory-table .member-cell strong{font-size:9px;min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:normal;line-height:1.2;font-weight:650}
- .inv-lock,.inv-fav{font-size:12px;padding:0;flex:0 0 15px;width:15px;height:19px;display:inline-flex;align-items:center;justify-content:center}.inv-qty{gap:3px;min-width:0}.inv-stepper{gap:8px;padding:3px 1px}.inv-qty button{min-width:25px;height:28px;padding:0 4px;font-size:14px}
+ .inv-lock,.inv-fav{font-size:12px;padding:0;flex:0 0 15px;width:15px;height:19px;display:inline-flex;align-items:center;justify-content:center}.inv-qty{gap:3px;}.inv-qty button{min-width:25px;height:28px;padding:0 4px;font-size:14px}
  .inv-pose-head{min-width:0;width:auto;overflow-wrap:anywhere;font-size:9px;line-height:1.15}
  .inventory-table td[data-pose]{min-width:0}
- .inv-qty{min-width:0;display:flex;align-items:center;justify-content:center;gap:4px}.inv-stepper{display:flex;flex-direction:row;align-items:center;gap:8px;min-width:0}.inv-qty .inv-stepper button{width:29px;min-width:29px;height:34px;padding:0 4px;border-radius:6px;font-size:16px;line-height:1;touch-action:manipulation}
+ .inv-qty{min-width:0;display:flex;align-items:center;justify-content:center;gap:4px}
  .inv-count{min-width:0;font-size:10px;text-align:center;overflow-wrap:normal}
  /* 分析表は文字を小さくし、必要な場合のみ表の中で横スクロール */
  .tablewrap{max-width:100%;overflow-x:auto;overflow-y:auto;max-height:55vh;-webkit-overflow-scrolling:touch}
  .tablewrap table{font-size:11px;width:max-content;min-width:100%}
  .tablewrap th,.tablewrap td{padding:6px 7px;white-space:nowrap}
- .bar{min-width:45px;height:6px}.pill{font-size:10px;padding:2px 6px}.notice{font-size:12px;padding:9px}
+ .pill{font-size:10px;padding:2px 6px}.notice{font-size:12px;padding:9px}
  .pose-settings{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
  #seriesMemberNames,#memberNames{min-height:130px}
 }
 @media(max-width:380px){
  .wrap{padding:0 6px}.card{padding:9px}header h1{font-size:19px}
  .inventory-table .member-col{width:82px;max-width:82px}.inventory-table{font-size:9px}.inventory-table .member-cell strong{font-size:8px;word-break:normal;overflow-wrap:anywhere;line-height:1.15}.inv-lock,.inv-fav{width:14px;height:18px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 14px}
- .inv-qty{gap:3px}.inv-qty .inv-stepper{gap:6px}.inv-qty .inv-stepper button{width:27px;min-width:27px;height:32px;font-size:15px}
+ .inv-qty{gap:3px}
  .slot{grid-template-columns:55px minmax(0,1fr) 78px;gap:4px}
  .inventory-actions .btn{font-size:10px}
 }
@@ -67,8 +66,8 @@ label{font-size:13px;color:var(--muted);display:block;margin-bottom:5px}input,se
 .inventory-table .member-col .inv-fav:not(.on){color:#8b8b98 !important}
 .inventory-table .member-cell .inv-lock{appearance:auto;-webkit-appearance:checkbox;display:inline-block;flex:0 0 16px;width:16px;height:16px;margin:0;padding:0;accent-color:#7457d9;cursor:pointer;box-shadow:none;border:initial;border-radius:0;background:transparent}
 .inventory-table .member-cell .inv-lock:disabled{opacity:1;cursor:not-allowed}
-.inventory-table .inv-stepper{gap:12px !important}
-@media(max-width:600px){.inventory-table .member-cell .inv-lock{width:14px;height:14px;flex-basis:14px}.inventory-table .inv-stepper{gap:10px !important}.inventory-table .inv-qty .inv-stepper button{width:27px;min-width:27px;height:32px;padding:0 4px;font-size:15px}}
+
+@media(max-width:600px){.inventory-table .member-cell .inv-lock{width:14px;height:14px;flex-basis:14px}}
 
 /* Final refinements: high-contrast favorite marker, zebra rows, iPhone-safe steppers */
 .inventory-table .member-cell .inv-fav{display:inline-flex;align-items:center;justify-content:center;width:21px;height:21px;flex:0 0 21px;border-radius:6px;background:#f0f1f5;color:#777b88 !important;font-size:15px;line-height:1;text-shadow:none;border:1px solid #d7d9e2}
@@ -77,50 +76,35 @@ label{font-size:13px;color:var(--muted);display:block;margin-bottom:5px}input,se
 .inventory-table tbody tr:nth-child(even) td[data-pose]{background:#f0eff7}
 .inventory-table tbody tr td[data-pose].inv-empty{background:#f7f7fa}
 .inventory-table tbody tr:nth-child(even) td[data-pose].inv-empty{background:#e9e8f1}
-.inventory-table .inv-qty{min-width:0;width:100%;gap:3px}
-.inventory-table .inv-stepper{display:flex;align-items:center;justify-content:center;gap:8px !important;padding:2px 0;min-width:0;max-width:100%}
-.inventory-table .inv-qty .inv-stepper button{flex:0 1 27px;width:27px;min-width:0;max-width:27px;height:31px;padding:0;border-radius:6px;font-size:15px;line-height:1}
+.inventory-table .inv-qty{gap:3px}
+
 @media(max-width:600px){
  .inventory-table .member-cell .inv-fav{width:19px;height:19px;flex-basis:19px;font-size:14px}
  .inventory-table .inv-qty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:100%;}
- .inventory-table .inv-count{display:block;min-width:0;width:100%;line-height:1.1;font-size:10px;}
- .inventory-table .inv-stepper{width:100%;gap:4px !important;padding:2px 0;}
- .inventory-table .inv-qty .inv-stepper button{flex:0 1 23px;width:23px;min-width:0;max-width:23px;height:29px;padding:0;font-size:14px;}
+ .inventory-table .inv-count{display:block;min-width:0;width:100%;line-height:1.1;}
+
  .inventory-table th,.inventory-table td{padding:4px 1px;}
 }
-@media(max-width:380px){
- .inventory-table .inv-qty .inv-stepper button{flex-basis:21px;width:21px;max-width:21px;height:27px;font-size:13px;}
- .inventory-table .inv-stepper{gap:3px !important;}
-}
 
-
-/* 仕上げ：ボタンをセル内に収め、数字の右側に縦並び */
 .inventory-table .inv-qty{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:3px;width:100%;min-width:0;}
 .inventory-table .inv-count{flex:0 1 auto;min-width:10px;width:auto;line-height:1.1;font-size:12px;white-space:nowrap;}
-.inventory-table .inv-stepper{display:flex;flex:0 0 20px;flex-direction:column;align-items:stretch;justify-content:center;gap:2px !important;width:20px;max-width:20px;min-width:0;padding:0;}
-.inventory-table .inv-qty .inv-stepper button{box-sizing:border-box;display:block;flex:0 0 19px;width:19px;min-width:19px;max-width:19px;height:19px;min-height:19px;padding:0;margin:0;border-radius:4px;font-size:12px;line-height:17px;overflow:hidden;}
+
 @media(max-width:600px){
  .inventory-table .inv-qty{flex-direction:row;gap:2px;}
  .inventory-table .inv-count{font-size:10px;}
- .inventory-table .inv-stepper{flex:0 0 17px;width:17px;max-width:17px;gap:2px !important;}
- .inventory-table .inv-qty .inv-stepper button{flex-basis:17px;width:17px;min-width:17px;max-width:17px;height:17px;min-height:17px;font-size:11px;line-height:15px;border-radius:3px;}
+
  .inventory-table th,.inventory-table td{padding:3px 1px;}
-}
-@media(max-width:380px){
- .inventory-table .inv-stepper{flex-basis:15px;width:15px;max-width:15px;}
- .inventory-table .inv-qty .inv-stepper button{flex-basis:15px;width:15px;min-width:15px;max-width:15px;height:16px;min-height:16px;font-size:10px;line-height:14px;}
 }
 
 /* 修正：お気に入り星は枠なしの小さな黄色＋細い黒輪郭 */
 .inventory-table .member-cell .inv-fav{width:13px!important;height:16px!important;flex:0 0 13px!important;padding:0!important;margin:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;font-size:13px!important;line-height:1!important;text-shadow:-.45px -.45px #111,.45px -.45px #111,-.45px .45px #111,.45px .45px #111!important;color:#9a9aa3!important;}
 .inventory-table .member-cell .inv-fav.on{background:transparent!important;color:#ffdf00!important;border:0!important;box-shadow:none!important;text-shadow:-.55px -.55px #111,.55px -.55px #111,-.55px .55px #111,.55px .55px #111!important;font-weight:700!important;}
 /* 修正：− 数字 ＋ を横一列にし、各ボタンをセル幅内に収める */
-.inventory-table .inv-qty{display:grid!important;grid-template-columns:minmax(12px,16px) minmax(8px,1fr) minmax(12px,16px)!important;align-items:center!important;justify-items:stretch!important;gap:1px!important;width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important;}
+.inventory-table .inv-qty{display:grid!important;grid-template-columns:minmax(12px,16px) minmax(8px,1fr) minmax(12px,16px)!important;align-items:center!important;justify-items:stretch!important;gap:1px!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important;}
 .inventory-table .inv-qty .inv-count{display:block!important;min-width:0!important;width:100%!important;text-align:center!important;overflow:hidden!important;font-size:11px!important;line-height:1.1!important;}
-.inventory-table .inv-qty button{display:block!important;box-sizing:border-box!important;width:100%!important;min-width:0!important;max-width:100%!important;height:20px!important;min-height:20px!important;padding:0!important;margin:0!important;border-radius:4px!important;font-size:12px!important;line-height:18px!important;overflow:hidden!important;}
+.inventory-table .inv-qty button{display:block!important;box-sizing:border-box!important;min-width:0!important;height:20px!important;min-height:20px!important;padding:0!important;margin:0!important;border-radius:4px!important;font-size:12px!important;line-height:18px!important;overflow:hidden!important;}
 @media(max-width:600px){.inventory-table .inv-qty{grid-template-columns:minmax(11px,14px) minmax(7px,1fr) minmax(11px,14px)!important;gap:1px!important}.inventory-table .inv-qty button{height:19px!important;min-height:19px!important;font-size:11px!important;line-height:17px!important}.inventory-table .inv-qty .inv-count{font-size:10px!important}}
 @media(max-width:380px){.inventory-table .inv-qty{grid-template-columns:11px minmax(6px,1fr) 11px!important;gap:0!important}.inventory-table .inv-qty button{height:17px!important;min-height:17px!important;font-size:10px!important;line-height:15px!important}}
-
 
 /* 今回の調整：所持一覧のボタンをさらに内側へ、行ごとの横罫線を明瞭に */
 .inventory-table .inv-qty{padding:0 7px!important;box-sizing:border-box!important;}
@@ -148,7 +132,6 @@ label{font-size:13px;color:var(--muted);display:block;margin-bottom:5px}input,se
 }
 @media(max-width:380px){.inventory-table .inv-qty{padding:0 2px!important;}}
 
-
 /* 今回の調整：所持一覧の行を少し高くし、ポーズ列は内容に合わせた幅に */
 .inventory-table tbody td{padding-top:8px!important;padding-bottom:8px!important;}
 .inventory-table thead th{padding-top:4px!important;padding-bottom:4px!important;}
@@ -165,7 +148,6 @@ label{font-size:13px;color:var(--muted);display:block;margin-bottom:5px}input,se
  .inventory-table .inv-pose-head,.inventory-table td[data-pose]{width:61px;min-width:61px;max-width:61px;}
 }
 
-
 /* iPhoneで表が画面幅以内に収まる場合は中央寄せ。列数・長いメンバー名が増えても画面外へはみ出さず、必要な場合だけ表内スクロール。 */
 #inventoryList .inventory-table-wrap{width:100%;max-width:100%;overflow-x:auto;}
 #inventoryList .inventory-table{margin-left:auto!important;margin-right:auto!important;}
@@ -178,7 +160,6 @@ label{font-size:13px;color:var(--muted);display:block;margin-bottom:5px}input,se
  #inventoryList .inventory-table .member-name{white-space:normal!important;overflow-wrap:anywhere;line-height:1.2;}
  #inventoryList .inventory-table .member-cell{white-space:normal!important;gap:4px!important;}
 }
-
 
 /* iPhone: keep the complete inventory table within the viewport, even with a long name and five poses. */
 @media(max-width:600px){
@@ -204,28 +185,23 @@ label{font-size:13px;color:var(--muted);display:block;margin-bottom:5px}input,se
 .inventory-table td.inv-empty .inv-qty button{background:transparent!important;color:#d0d2d9!important;border-color:#f0f0f3!important;}
 .inventory-table .inv-count.zero{color:#d1d3da!important;font-weight:400!important;}
 
-
 /* iPhoneの所持一覧：表は画面幅内に収め、余白がある場合は中央配置。横スクロール禁止。 */
-#inventoryList .inventory-table-wrap{display:flex!important;justify-content:center!important;width:100%!important;max-width:100%!important;overflow-x:hidden!important;box-sizing:border-box!important;}
-#inventoryList .inventory-table{width:min(100%,560px)!important;min-width:0!important;max-width:100%!important;table-layout:fixed!important;margin-left:auto!important;margin-right:auto!important;box-sizing:border-box!important;}
-#inventoryList .inventory-table .member-col{width:82px!important;min-width:0!important;max-width:82px!important;}
+#inventoryList .inventory-table-wrap{display:flex!important;justify-content:center!important;overflow-x:hidden!important;box-sizing:border-box!important;}
+#inventoryList .inventory-table{width:min(100%,560px)!important;min-width:0!important;table-layout:fixed!important;margin-left:auto!important;margin-right:auto!important;box-sizing:border-box!important;}
 #inventoryList .inventory-table .inv-pose-head,#inventoryList .inventory-table td[data-pose]{width:auto!important;min-width:0!important;max-width:none!important;}
 #inventoryList .inventory-table th,#inventoryList .inventory-table td{box-sizing:border-box!important;overflow-wrap:anywhere!important;}
 #inventoryList .inventory-table .member-cell,#inventoryList .inventory-table .member-cell strong{white-space:normal!important;min-width:0!important;max-width:100%!important;overflow-wrap:anywhere!important;word-break:break-word!important;}
 @media(max-width:600px){
  #inventoryList .inventory-table{width:100%!important;max-width:520px!important;font-size:9px!important;}
- #inventoryList .inventory-table .member-col{width:76px!important;max-width:76px!important;padding-left:2px!important;padding-right:2px!important;}
+ #inventoryList .inventory-table .member-col{padding-left:2px!important;padding-right:2px!important;}
  #inventoryList .inventory-table th,#inventoryList .inventory-table td{padding-left:1px!important;padding-right:1px!important;}
  #inventoryList .inventory-table .inv-pose-head{font-size:8px!important;line-height:1.1!important;white-space:normal!important;}
  #inventoryList .inventory-table .inv-qty{grid-template-columns:minmax(9px,13px) minmax(5px,1fr) minmax(9px,13px)!important;gap:0!important;padding:0!important;}
  #inventoryList .inventory-table .inv-qty button{font-size:10px!important;}
 }
 @media(max-width:380px){
- #inventoryList .inventory-table .member-col{width:68px!important;max-width:68px!important;}
- #inventoryList .inventory-table .member-cell strong{font-size:8px!important;}
  #inventoryList .inventory-table .inv-qty{grid-template-columns:9px minmax(4px,1fr) 9px!important;}
 }
-
 
 /* Inventory layout adapts to the selected series: keep long member names on one line when five poses are shown, otherwise avoid stretching pose columns. */
 #inventoryList .inventory-table{table-layout:auto!important;width:auto!important;max-width:100%!important;}
@@ -234,9 +210,7 @@ label{font-size:13px;color:var(--muted);display:block;margin-bottom:5px}input,se
 #inventoryList .inventory-table.long-member-five .inv-pose-head,
 #inventoryList .inventory-table.long-member-five td[data-pose]{width:auto!important;}
 #inventoryList .inventory-table.compact-poses{width:max-content!important;max-width:100%!important;table-layout:auto!important;margin-left:auto!important;margin-right:auto!important;}
-#inventoryList .inventory-table.compact-poses .member-col{width:82px!important;min-width:82px!important;max-width:82px!important;}
 #inventoryList .inventory-table.compact-poses .inv-pose-head,
-#inventoryList .inventory-table.compact-poses td[data-pose]{width:64px!important;min-width:64px!important;max-width:84px!important;}
 #inventoryList .inventory-table.compact-poses .member-cell strong{white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;}
 @media(max-width:600px){
  #inventoryList .inventory-table.long-member-five{width:100%!important;max-width:520px!important;table-layout:fixed!important;}
@@ -250,9 +224,7 @@ label{font-size:13px;color:var(--muted);display:block;margin-bottom:5px}input,se
 @media(max-width:380px){
  #inventoryList .inventory-table.long-member-five .member-col{width:104px!important;min-width:104px!important;max-width:104px!important;}
  #inventoryList .inventory-table.long-member-five .member-cell strong{font-size:7.5px!important;letter-spacing:-.45px!important;}
- #inventoryList .inventory-table.compact-poses .member-col{width:68px!important;min-width:68px!important;max-width:68px!important;}
  #inventoryList .inventory-table.compact-poses .inv-pose-head,
- #inventoryList .inventory-table.compact-poses td[data-pose]{width:52px!important;min-width:52px!important;max-width:62px!important;}
 }
 
 /* メンバー欄は必要最小限の幅に抑え、ポーズ欄の寸法は維持する */
@@ -270,7 +242,6 @@ label{font-size:13px;color:var(--muted);display:block;margin-bottom:5px}input,se
  #inventoryList .inventory-table.compact-poses .member-cell strong{font-size:7.5px!important;letter-spacing:-.4px!important;}
 }
 
-/* 再読み込み後も所持一覧で選択していたシリーズを維持する */
 /* 吉田綾乃クリスティーのみ2行表示。ロック・お気に入りの高さに収め、行高は他メンバーと揃える */
 .inventory-table .member-cell{min-height:21px;align-items:center}
 .inventory-table .member-cell strong.member-yoshida{display:flex!important;flex-direction:column;justify-content:center;align-items:flex-start;height:16px;min-height:16px;max-height:16px;line-height:8px!important;font-size:7px!important;letter-spacing:-.25px;white-space:nowrap!important;overflow-wrap:normal!important;word-break:keep-all!important;padding:0!important;margin:0!important}
@@ -278,33 +249,24 @@ label{font-size:13px;color:var(--muted);display:block;margin-bottom:5px}input,se
 
 /* 全シリーズ・全ポーズ数でメンバー欄をコンパクトに。ポーズ欄の指定は変更しない */
 #inventoryList .inventory-table .member-col{width:78px!important;min-width:78px!important;max-width:78px!important;}
-#inventoryList .inventory-table .member-cell{display:flex!important;align-items:center!important;flex-wrap:nowrap!important;gap:2px!important;min-width:0!important;overflow:hidden!important;}
-#inventoryList .inventory-table .member-cell .inv-lock{flex:0 0 12px!important;width:12px!important;min-width:12px!important;height:12px!important;}
+#inventoryList .inventory-table .member-cell{display:flex!important;align-items:center!important;flex-wrap:nowrap!important;gap:2px!important;overflow:hidden!important;}
+#inventoryList .inventory-table .member-cell .inv-lock{flex:0 0 12px!important;width:12px!important;min-width:12px!important;}
 #inventoryList .inventory-table .member-cell .inv-fav{flex:0 0 12px!important;width:12px!important;min-width:12px!important;}
-#inventoryList .inventory-table .member-cell strong{flex:1 1 auto!important;min-width:0!important;max-width:100%!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;font-size:8px!important;letter-spacing:-.3px!important;line-height:1.05!important;}
-#inventoryList .inventory-table .member-cell strong.member-yoshida{flex:1 1 auto!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;height:16px!important;min-height:16px!important;max-height:16px!important;white-space:nowrap!important;font-size:7px!important;line-height:8px!important;overflow-wrap:normal!important;word-break:keep-all!important;}
-#inventoryList .inventory-table .member-cell strong.member-yoshida span{display:block!important;height:8px!important;line-height:8px!important;}
-@media(max-width:600px){#inventoryList .inventory-table .member-col{width:76px!important;min-width:76px!important;max-width:76px!important;}}
-@media(max-width:380px){#inventoryList .inventory-table .member-col{width:72px!important;min-width:72px!important;max-width:72px!important;} #inventoryList .inventory-table .member-cell strong{font-size:7.5px!important;}}
+#inventoryList .inventory-table .member-cell strong{flex:1 1 auto!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;letter-spacing:-.3px!important;line-height:1.05!important;}
+#inventoryList .inventory-table .member-cell strong.member-yoshida{flex:1 1 auto!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;white-space:nowrap!important;line-height:8px!important;overflow-wrap:normal!important;word-break:keep-all!important;}
 
+@media(max-width:600px){#inventoryList .inventory-table .member-col{width:76px!important;min-width:76px!important;max-width:76px!important;}}
+@media(max-width:380px){#inventoryList .inventory-table .member-col{width:72px!important;min-width:72px!important;max-width:72px!important;} #inventoryList .inventory-table .member-cell strong{}}
 
 /* 最終調整：メンバー欄は最長名が折り返せる最小幅に統一。5ポーズでもiPhone幅に収める */
-#inventoryList .inventory-table .member-col,
-#inventoryList .inventory-table.compact-poses .member-col,
-#inventoryList .inventory-table.long-member-five .member-col,
-#inventoryList .inventory-table.five-poses .member-col{
-  width:68px!important;min-width:68px!important;max-width:68px!important;
-  padding-left:1px!important;padding-right:1px!important;box-sizing:border-box!important;
-}
+
 #inventoryList .inventory-table .member-cell{
-  display:flex!important;flex-wrap:nowrap!important;align-items:center!important;gap:1px!important;
-  min-width:0!important;max-width:100%!important;overflow:hidden!important;box-sizing:border-box!important;
+  display:flex!important;flex-wrap:nowrap!important;align-items:center!important;gap:1px!important;overflow:hidden!important;box-sizing:border-box!important;
 }
 #inventoryList .inventory-table .member-cell .inv-lock,
 #inventoryList .inventory-table .member-cell .inv-fav{
-  flex:0 0 11px!important;width:11px!important;min-width:11px!important;box-sizing:border-box!important;
+  flex:0 0 11px!important;box-sizing:border-box!important;
 }
-#inventoryList .inventory-table .member-cell .inv-lock{height:11px!important;}
 #inventoryList .inventory-table .member-cell strong{
   flex:1 1 0!important;min-width:0!important;max-width:100%!important;
   white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;
@@ -312,15 +274,15 @@ label{font-size:13px;color:var(--muted);display:block;margin-bottom:5px}input,se
 }
 #inventoryList .inventory-table .member-cell strong.member-yoshida{
   flex:1 1 0!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;
-  justify-content:center!important;height:16px!important;min-height:16px!important;max-height:16px!important;
+  justify-content:center!important;
   white-space:nowrap!important;font-size:7px!important;line-height:8px!important;overflow-wrap:normal!important;word-break:keep-all!important;
 }
-#inventoryList .inventory-table .member-cell strong.member-yoshida span{display:block!important;height:8px!important;line-height:8px!important;}
+#inventoryList .inventory-table .member-cell strong.member-yoshida span{display:block!important;line-height:8px!important;}
 #inventoryList .inventory-table.five-poses{width:max-content!important;max-width:100%!important;table-layout:fixed!important;margin-left:auto!important;margin-right:auto!important;}
 #inventoryList .inventory-table.five-poses .inv-pose-head,
-#inventoryList .inventory-table.five-poses td[data-pose]{width:46px!important;min-width:46px!important;max-width:46px!important;padding-left:1px!important;padding-right:1px!important;box-sizing:border-box!important;}
+#inventoryList .inventory-table.five-poses td[data-pose]{width:46px!important;max-width:46px!important;padding-left:1px!important;padding-right:1px!important;box-sizing:border-box!important;}
 #inventoryList .inventory-table.five-poses .member-col{width:68px!important;min-width:68px!important;max-width:68px!important;}
-#inventoryList .inventory-table-wrap{max-width:100%!important;overflow-x:auto!important;}
+#inventoryList .inventory-table-wrap{overflow-x:auto!important;}
 @media(max-width:380px){
  #inventoryList .inventory-table .member-col,
  #inventoryList .inventory-table.five-poses .member-col{width:64px!important;min-width:64px!important;max-width:64px!important;}
@@ -334,12 +296,10 @@ label{font-size:13px;color:var(--muted);display:block;margin-bottom:5px}input,se
 #inventoryList .inventory-table.compact-poses .member-col,
 #inventoryList .inventory-table.long-member-five .member-col,
 #inventoryList .inventory-table.five-poses .member-col{
-  width:68px!important;min-width:68px!important;max-width:68px!important;
   box-sizing:border-box!important;padding-left:1px!important;padding-right:1px!important;
 }
 #inventoryList .inventory-table .member-cell strong,
-#inventoryList .inventory-table .member-cell strong.member-yoshida{
-  font-size:7.5px!important;letter-spacing:-.35px!important;line-height:8px!important;
+#inventoryList .inventory-table .member-cell strong.member-yoshida{letter-spacing:-.35px!important;line-height:8px!important;
 }
 #inventoryList .inventory-table .member-cell strong.member-yoshida{
   display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:flex-start!important;
@@ -347,32 +307,20 @@ label{font-size:13px;color:var(--muted);display:block;margin-bottom:5px}input,se
   white-space:nowrap!important;overflow-wrap:normal!important;word-break:keep-all!important;
 }
 #inventoryList .inventory-table .member-cell strong.member-yoshida span{
-  display:block!important;height:8px!important;line-height:8px!important;font-size:inherit!important;
+  display:block!important;line-height:8px!important;
 }
 @media(max-width:380px){
-  #inventoryList .inventory-table .member-col,
-  #inventoryList .inventory-table.compact-poses .member-col,
-  #inventoryList .inventory-table.long-member-five .member-col,
-  #inventoryList .inventory-table.five-poses .member-col{
-    width:68px!important;min-width:68px!important;max-width:68px!important;
-  }
-  #inventoryList .inventory-table .member-cell strong,
-  #inventoryList .inventory-table .member-cell strong.member-yoshida{font-size:7.5px!important;letter-spacing:-.35px!important;}
-}
 
+  #inventoryList .inventory-table .member-cell strong,
+  #inventoryList .inventory-table .member-cell strong.member-yoshida{letter-spacing:-.35px!important;}
+}
 
 /* final18: メンバー欄は全組み合わせで固定幅。名前は欄内で折り返し、はみ出し禁止。5ポーズは余白に応じてポーズ欄を伸縮。 */
-#inventoryList .inventory-table,
-#inventoryList .inventory-table.compact-poses,
-#inventoryList .inventory-table.long-member-five,
-#inventoryList .inventory-table.five-poses{
-  width:100%!important;min-width:0!important;max-width:560px!important;table-layout:fixed!important;
-}
+
 #inventoryList .inventory-table .member-col,
 #inventoryList .inventory-table.compact-poses .member-col,
 #inventoryList .inventory-table.long-member-five .member-col,
 #inventoryList .inventory-table.five-poses .member-col{
-  width:68px!important;min-width:68px!important;max-width:68px!important;
   padding-left:1px!important;padding-right:1px!important;box-sizing:border-box!important;
 }
 #inventoryList .inventory-table .member-cell{
@@ -405,19 +353,16 @@ label{font-size:13px;color:var(--muted);display:block;margin-bottom:5px}input,se
  #inventoryList .inventory-table .member-col,
  #inventoryList .inventory-table.compact-poses .member-col,
  #inventoryList .inventory-table.long-member-five .member-col,
- #inventoryList .inventory-table.five-poses .member-col{width:68px!important;min-width:68px!important;max-width:68px!important;}
  #inventoryList .inventory-table .member-cell strong,
  #inventoryList .inventory-table .member-cell strong.member-yoshida{font-size:7.5px!important;letter-spacing:-.25px!important;}
 }
-
-
 
 /* final19: 最長メンバー名を基準に全シリーズでメンバー欄を統一。5ポーズの増減ボタンも3ポーズと同寸法に統一 */
 #inventoryList .inventory-table,
 #inventoryList .inventory-table.compact-poses,
 #inventoryList .inventory-table.long-member-five,
 #inventoryList .inventory-table.five-poses{
-  width:100%!important;min-width:0!important;max-width:560px!important;table-layout:fixed!important;
+  width:100%!important;max-width:560px!important;table-layout:fixed!important;
 }
 #inventoryList .inventory-table .member-col,
 #inventoryList .inventory-table.compact-poses .member-col,
@@ -453,13 +398,11 @@ label{font-size:13px;color:var(--muted);display:block;margin-bottom:5px}input,se
  #inventoryList .inventory-table.compact-poses .inv-qty button{height:17px!important;min-height:17px!important;font-size:10px!important;line-height:15px!important;}
 }
 
-
 /* final20: メンバー欄は選択シリーズ内の最長名に合わせる。ポーズ列幅は常に5ポーズ表示時を基準にする */
 #inventoryList .inventory-table,
 #inventoryList .inventory-table.compact-poses,
 #inventoryList .inventory-table.long-member-five,
-#inventoryList .inventory-table.five-poses{
-  width:max-content!important;min-width:0!important;max-width:100%!important;table-layout:fixed!important;
+#inventoryList .inventory-table.five-poses{table-layout:fixed!important;
 }
 #inventoryList .inventory-table .member-col,
 #inventoryList .inventory-table.compact-poses .member-col,
@@ -487,7 +430,6 @@ label{font-size:13px;color:var(--muted);display:block;margin-bottom:5px}input,se
 #inventoryList .inventory-table .inv-qty button{width:11px!important;min-width:11px!important;max-width:11px!important;height:17px!important;min-height:17px!important;padding:0!important;font-size:10px!important;line-height:15px!important;}
 #inventoryList .inventory-table .inv-count{min-width:0!important;font-size:10px!important;}
 
-
 /* final23: プラス・マイナスの操作枠を数字と同程度の正方形にする */
 #inventoryList .inventory-table .inv-qty button,
 #inventoryList .inventory-table.five-poses .inv-qty button,
@@ -499,7 +441,6 @@ label{font-size:13px;color:var(--muted);display:block;margin-bottom:5px}input,se
   display:flex!important;align-items:center!important;justify-content:center!important;
   box-sizing:border-box!important;overflow:hidden!important;
 }
-
 
 /* final25: メンバー列・ポーズ列の幅を全ポーズ数で統一。過去の幅指定をここで一元上書き */
 #inventoryList .inventory-table,
@@ -551,7 +492,7 @@ h3{color:#39485b}
 .btn.danger{background:#fff2f0;border-color:#e7c8c1;color:#984c49}
 input,select,textarea{border-color:#d5d0c4;background:#fffefa;color:#29364a}
 input:focus,select:focus,textarea:focus{outline:2px solid #b59a6266;border-color:#a58c5c}
-.stat,.pack,.inventory-item{background:#fffefa;border-color:#e0dbcf;box-shadow:0 2px 8px #27364a08}
+.stat,.pack{background:#fffefa;border-color:#e0dbcf;box-shadow:0 2px 8px #27364a08}
 .inventory-series-bar{position:sticky;top:82px;z-index:30;background:rgba(255,254,250,.97);backdrop-filter:blur(10px);padding:9px 10px;margin:0 -2px 10px!important;border:1px solid #d8cfbc;border-radius:11px;box-shadow:0 4px 12px #26364b18}
 .inventory-series-bar label{color:#6c624f;font-weight:700}
 .inventory-series-bar select{border-color:#b9a77f;font-weight:650;background:#fffefa}
@@ -598,7 +539,6 @@ table th{background:#eeeae0;color:#33435a}
   }
 }
 
-
 /* Premium light: purple / ivory / champagne. Preserve layout and semantic colors. */
 :root{--bg:#f6f3f0;--card:#fffefa;--ink:#30283b;--muted:#6d6575;--line:#e5dfe5;--accent:#51316f;--accent2:#f0e9f6;--good:#39745d;--warn:#8b641e;--bad:#a13e50}
 body{background:linear-gradient(180deg,#eee8f1 0,#f8f6f2 340px,#f6f3f0 100%);letter-spacing:.01em}
@@ -606,8 +546,8 @@ header{background:linear-gradient(115deg,#251633,#49305f 65%,#65497a);border-bot
 header h1{font-weight:650;letter-spacing:.065em}
 header p{color:#f0e8f3}
 nav{background:#f8f5f3f5;border-color:#e2d9e4;box-shadow:0 4px 14px #3823440c}
-nav button,.series-tab{background:#fffefa;color:#493b55;border-color:#e1d9e5;box-shadow:none}
-nav button.active,.series-tab.active{background:linear-gradient(135deg,#45275f,#654780);border-color:#a78a55;color:#fff;box-shadow:0 2px 6px #39224e26}
+nav button{background:#fffefa;color:#493b55;border-color:#e1d9e5;box-shadow:none}
+nav button.active{background:linear-gradient(135deg,#45275f,#654780);border-color:#a78a55;color:#fff;box-shadow:0 2px 6px #39224e26}
 .card{background:var(--card);border-color:#e5dfe5;box-shadow:0 5px 20px #39254a09}
 h2{color:#432b59;letter-spacing:.035em}
 h3{color:#51405e}
@@ -617,7 +557,7 @@ h3{color:#51405e}
 input,select,textarea{background:#fffefa;color:var(--ink);border-color:#d9d1df}
 input:focus,select:focus,textarea:focus{outline:2px solid #9678b366;border-color:#80609d}
 button:focus-visible{outline:2px solid #80609d;outline-offset:2px}
-.stat,.pack,.inventory-item{background:#fffefa;border-color:var(--line);box-shadow:0 2px 8px #39254a08}
+.stat,.pack{background:#fffefa;border-color:var(--line);box-shadow:0 2px 8px #39254a08}
 .stat{border-top:2px solid #c4a66d}
 .stat strong,.inventory-total-line strong{color:#51316f;font-variant-numeric:tabular-nums}
 .inventory-series-bar{background:#fffefa;border-color:#e0d5e4;box-shadow:0 4px 12px #39254a12}
@@ -628,10 +568,9 @@ table th,.inventory-table th,.inventory-table thead .member-col{background:#eee8
 .inventory-table tbody tr:nth-child(even) td[data-pose]{background:#f5f1f7}
 .inventory-table tbody tr td[data-pose].inv-empty{background:#f8f6f7}
 .inventory-table tbody tr:nth-child(even) td[data-pose].inv-empty{background:#f0edf2}
-.bar{background:#ece6f0}
-.bar i{background:linear-gradient(90deg,#51316f,#9678b0)}
+
 .pill{background:var(--accent2);color:#51316f}
-@media(hover:hover){nav button:not(.active):hover,.series-tab:not(.active):hover{background:#f0e9f6;border-color:#c8b8d1}.btn:not(:disabled):hover{filter:brightness(1.06)}}
+@media(hover:hover){nav button:not(.active):hover{background:#f0e9f6;border-color:#c8b8d1}.btn:not(:disabled):hover{filter:brightness(1.06)}}
 @media(max-width:720px){nav{background:#f8f5f3f7}.inventory-series-bar{background:#fffefa!important}#inventoryList .inventory-table thead th{background:#eee8f2!important}}
 
 .app-title-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.app-version{flex-shrink:0;color:#e5d4b1;font-size:12px;font-weight:500;letter-spacing:.04em;white-space:nowrap}@media(max-width:600px){.app-version{font-size:10px}}
@@ -722,8 +661,7 @@ html.dark{color-scheme:dark;--bg:#131119;--ink:#f4effa;--muted:#c6bed2;--line:#4
 .dark :is(.member-name,.member-col).gen4{background:#53351f;color:#ffdcad}
 .dark :is(.member-name,.member-col).gen5{background:#512b40;color:#ffd2e4}
 .dark :is(.member-name,.member-col).gen6{background:#22422f;color:#c3f3c4}
-.dark .bar{background:#42394e}
-.dark .bar i{background:linear-gradient(90deg,#9670c6,#dabbff)}
+
 .dark #coverFavoriteMatrix td[style*="background"]{color:white!important;text-shadow:0 1px 3px #120d19,0 0 3px #120d19}
 
 /* ver.50 */
@@ -757,7 +695,7 @@ html.dark{--fav-bg:#362e43;--fav-line:#6a5b7b;--fav-check:#b59bce}
 <dialog id="photoViewer" aria-label="写真だけ表示"><button id="photoExit" type="button" autofocus>閉じる ×</button><button id="photoMotion" type="button">表示切替</button>
 <span id="photoHint">写真をタップして拡大</span>
 <button id="photoZoom" type="button" hidden aria-label="拡大表示を閉じる"><canvas></canvas></button></dialog>
-<header><div class="wrap"><div class="app-title-row"><h1>乃木坂46 生写真管理</h1><span class="app-version">ver.68</span></div><p>開封結果を記録して、封入構成・メンバー頻度・同時封入・パック間の類似度を分析。</p></div></header>
+<header><div class="wrap"><div class="app-title-row"><h1>乃木坂46 生写真管理</h1><span class="app-version">ver.69</span></div><p>開封結果を記録して、封入構成・メンバー頻度・同時封入・パック間の類似度を分析。</p></div></header>
 <div class="wrap">
 <nav>
 <button class="active" data-tab="inventory">所持生写真一覧</button><button data-tab="record">開封記録</button><button data-tab="overview">全体分析</button><button data-tab="members">メンバー分析</button><button data-tab="pairs">同時封入分析</button><button data-tab="cover">表紙メンバー分析</button><button data-tab="packs">パック比較</button><button data-tab="settings">設定・データ</button>
@@ -897,9 +835,7 @@ function renderInventory(){
  const manual={};sr.inventory.forEach(item=>{const k=item.member+'\\u0000'+item.pose;manual[k]=(manual[k]||0)+1;});
  if(!sr.inventoryAdjustments||typeof sr.inventoryAdjustments!=='object')sr.inventoryAdjustments={};
  const adjustments=sr.inventoryAdjustments;
- const adjustmentTotal=Object.values(adjustments).reduce((a,b)=>a+(Number(b)||0),0);
  const allTotal=Math.max(0,Object.keys({...recorded,...manual,...adjustments}).reduce((sum,k)=>sum+Math.max(0,(recorded[k]||0)+(manual[k]||0)+(Number(adjustments[k])||0)),0));
- const manualTotal=Object.values(manual).reduce((a,b)=>a+b,0);const recordedTotal=Object.values(recorded).reduce((a,b)=>a+b,0);
  const totalForSeries=x=>{const r={},m={},a=x.inventoryAdjustments||{};(x.packs||[]).forEach(pack=>pack.forEach(c=>{if(c.member&&c.pose){const k=c.member+'\\u0000'+c.pose;r[k]=(r[k]||0)+1;}}));(x.inventory||[]).forEach(it=>{const k=it.member+'\\u0000'+it.pose;m[k]=(m[k]||0)+1;});return Math.max(0,Object.keys({...r,...m,...a}).reduce((sum,k)=>sum+Math.max(0,(r[k]||0)+(m[k]||0)+(Number(a[k])||0)),0));};
  const grandTotal=state.series.reduce((sum,x)=>sum+totalForSeries(x),0);
  document.getElementById('inventorySummary').innerHTML=`<span class="pill">${escapeHtml(sr.name)}</span><div class="inventory-total-line"><strong>${allTotal}枚 / ${grandTotal}枚</strong><span>選択中のシリーズ / 全シリーズの所持枚数</span></div>`;
