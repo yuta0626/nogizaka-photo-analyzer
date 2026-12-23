@@ -58,6 +58,7 @@ def main():
                 page.locator("#photoLayer canvas").first.evaluate("""(el,p)=>{el.width=p[0];el.height=p[1];el.style.width=p[2]+'px';el.click()}""",[w,h,style])
                 z=page.locator("#photoZoom canvas")
                 z.wait_for(state="visible",timeout=20000)
+                page.wait_for_function("!photoZoom.hasAttribute('data-hd-loading')",timeout=20000)
                 assert page.locator("#photoZoom").get_attribute("aria-busy")=="false"
                 box=z.bounding_box();boxes.append((box["width"],box["height"]))
                 vp=page.viewport_size

@@ -5,12 +5,16 @@ on:
     paths:
       - 'index.html'
       - 'tools/check_zoom_size.py'
+      - 'sw.js'
+      - 'photo-manifest.js'
+      - 'tools/check_offline.py'
+      - 'tools/make_photo_manifest.py'
 permissions:
   contents: read
 jobs:
   test:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -19,3 +23,5 @@ jobs:
       - run: pip install playwright
       - run: python -m playwright install --with-deps chromium webkit
       - run: python tools/check_zoom_size.py
+      - run: python tools/make_photo_manifest.py && git diff --exit-code -- photo-manifest.js
+      - run: python tools/check_offline.py
