@@ -1,4 +1,4 @@
-// App shell revision: 74 (bump for every app release).
+// App shell revision: 74.1 (bump for every app release).
 // Cache keys include the Git blob ID so only changed photo packs need downloading.
 importScripts('./photo-manifest.js');
 const SHELL='nogi-photo-shell-v1', PHOTOS='nogi-photo-assets-v1';

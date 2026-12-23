@@ -53,9 +53,23 @@ def main():
             assert result[:3]==[True,True,206] and result[3].startswith('bytes 7-42/') and result[4:]==[36,True,416],result
             page.evaluate("""document.getElementById('showPhotos').click()""")
             page.locator('#photoLayer canvas').first.wait_for(timeout=30000)
-            page.locator('#photoLayer canvas').first.evaluate('(el)=>el.click()')
+            page.wait_for_function("document.querySelector('#photoLayer canvas')?.width>120",timeout=30000)
+            slot=page.locator('#photoLayer canvas').first.evaluate('(el)=>{const id=Number(el.dataset.slot);el.click();return id}')
+
             page.locator('#photoZoom canvas').wait_for(state='visible')
             page.wait_for_function("!photoZoom.hasAttribute('data-hd-loading')",timeout=20000)
+            expected=page.evaluate('''async id=>{
+              const paths=await (await fetch('hd60/index.json')).json();
+              const [pack,start,length]=paths[id];
+              const r=await fetch('hd60/'+pack+'.bin',{headers:{Range:'bytes='+start+'-'+(start+length-1)}});
+              const image=new Image();const url=URL.createObjectURL(await r.blob());
+              image.src=url;await image.decode();URL.revokeObjectURL(url);
+              return [image.naturalWidth,image.naturalHeight];
+            }''',slot)
+            # For a replacement photograph, compare the actual replacement instead.
+            if any(r[0]==f'replacements66/{slot}.webp' for r in rows):
+                expected=page.evaluate('''async id=>{const i=new Image();i.src='replacements66/'+id+'.webp';await i.decode();return [i.naturalWidth,i.naturalHeight]}''',slot)
+            assert page.locator('#photoZoom canvas').evaluate('(c)=>[c.width,c.height]')==expected
             assert page.locator('#photoZoom canvas').evaluate('(c)=>c.width>0&&c.getContext("2d").getImageData(c.width/2,c.height/2,1,1).data[3]===255')
             page.evaluate("photoZoom.click();photoViewer.close();document.querySelector('[data-tab=settings]').click()")
             page.on('dialog',lambda d:d.accept())

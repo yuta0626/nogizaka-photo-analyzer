@@ -1122,10 +1122,7 @@ renderSeriesOrderSettings();
      if(token!==generation)return;
      loading=false;
      if(ok){
-       if(cards.length&&cards.every(c=>c.initialFallback)){
-         cards.forEach(c=>{c.spark?.remove();c.el.remove();});cards=[];
-         queue=queue.filter(item=>item.fallback===undefined);
-       }
+       if(cards.some(c=>c.initialFallback))queue=queue.filter(item=>item.fallback===undefined);
        sheetCache.set(sheet,image);
        if(sheetCache.size>6)sheetCache.delete(sheetCache.keys().next().value);
        for(const cell of shuffle(Math.min(40,dimensions.length/2-sheet*40))){
@@ -1135,6 +1132,12 @@ renderSeriesOrderSettings();
            const single=new Image();single.onload=()=>{if(token===generation){queue.push({id,image:single,single:true});start();}};
            single.src=replacement(id);
          }
+       }
+       // Keep the original canvas and its click target while replacing placeholders.
+       for(const c of cards.filter(c=>c.initialFallback)){
+         const i=queue.findIndex(item=>item.fallback===undefined&&!cards.some(other=>other!==c&&other.id===item.id));
+         if(i<0)break;
+         paint(c,queue.splice(i,1)[0]);
        }
      }else{
        if(fallbackImage.complete&&fallbackImage.naturalWidth&&queue.length===0)

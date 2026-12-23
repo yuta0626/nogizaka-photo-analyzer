@@ -53,6 +53,7 @@ def main():
             page.evaluate("photoSwitch.click();themeSwitch.click();for(let i=0;i<5;i++)photoMotion.click()")
             page.evaluate("document.getElementById('showPhotos').click()")
             page.locator("#photoLayer canvas").first.wait_for(timeout=30000)
+            page.wait_for_function("document.querySelector('#photoLayer canvas')?.width>120",timeout=30000)
             boxes=[]
             for w,h,style in [(256,366,45),(256,366,180),(320,224,90),(518,740,130)]:
                 page.locator("#photoLayer canvas").first.evaluate("""(el,p)=>{el.width=p[0];el.height=p[1];el.style.width=p[2]+'px';el.click()}""",[w,h,style])
