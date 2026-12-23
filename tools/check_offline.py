@@ -19,9 +19,9 @@ def main():
             page=context.new_page()
             page.goto(f'http://127.0.0.1:{server.server_port}/',wait_until='domcontentloaded')
             page.wait_for_function('navigator.serviceWorker.controller && !offlineSave.disabled',timeout=30000)
-            page.evaluate("""window.askWorker=(action,extra={})=>new Promise((resolve,reject)=>{
+            page.evaluate("""()=>{window.askWorker=(action,extra={})=>new Promise((resolve,reject)=>{
                 const c=new MessageChannel();c.port1.onmessage=e=>e.data.ok?resolve(e.data.result):reject(Error(e.data.error));
-                navigator.serviceWorker.controller.postMessage({action,...extra},[c.port2]);});""")
+                navigator.serviceWorker.controller.postMessage({action,...extra},[c.port2]);});}""")
             page.evaluate("document.querySelector('[data-tab=settings]').click();currentSeries().name='offline-test';persist();")
             page.locator('#offlineSave').click()
             page.wait_for_function("!offlineSave.disabled && offlineProgress.value===offlineProgress.max",timeout=240000)
