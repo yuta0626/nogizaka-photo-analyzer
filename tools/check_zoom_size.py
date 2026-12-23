@@ -1,4 +1,5 @@
 """Desktop and mobile zoom layout regression; no personal data."""
+import json
 import threading
 from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
 from playwright.sync_api import sync_playwright
@@ -13,19 +14,39 @@ def main():
             page.goto(f"http://127.0.0.1:{server.server_port}/",wait_until="domcontentloaded")
             page.evaluate("document.querySelector('[data-tab=settings]').click()")
             assert page.locator("#glowSettings").count()==0
+            assert page.locator(".member-settings:not([open])").count()==3
+            for summary in page.locator(".member-settings summary").all():
+                summary.click()
+                assert page.locator(".member-settings[open]").count()==1
+                summary.click()
             page.evaluate("document.querySelector('[data-favorite-member]').click();themeSwitch.click();photoDensity.value=19;photoSwitch.click();photoMotion.click()")
             with page.expect_download() as event:
-                page.locator("#exportPhotos").click()
+                page.locator("#exportJson").click()
             data=event.value.path().read_bytes()
+            full=json.loads(data)
+            assert full["photoSettings"]["type"]=="nogiPhotoSettings.hd60.v1"
+            assert full["photoSettings"]["favorites"]==full["favoriteMembers"]
             other=browser.new_context(**opts,reduced_motion="reduce")
             target=other.new_page()
             target.goto(page.url,wait_until="domcontentloaded")
             target.evaluate("document.querySelector('[data-tab=settings]').click();currentSeries().name='受信側';persist()")
             records=target.evaluate("JSON.stringify(state.series)")
             target.on("dialog",lambda dialog: dialog.accept())
-            target.locator("#importPhotos").set_input_files(dict(name="settings.json",mimeType="application/json",buffer=data))
-            target.wait_for_function("photoTransfer.textContent.includes('読み込みました')")
+            # Legacy photo-only import must leave the receiving records alone.
+            target.locator("#importJson").set_input_files(dict(name="settings.json",mimeType="application/json",buffer=json.dumps(full["photoSettings"]).encode()))
+            target.wait_for_function("backupStatus.textContent.includes('写真設定を読み込みました')")
             assert target.evaluate("JSON.stringify(state.series)")==records
+            # Unified backup replaces records and photo settings together.
+            full["series"][0]["name"]="送信側"
+            target.locator("#importJson").set_input_files(dict(name="backup.json",mimeType="application/json",buffer=json.dumps(full).encode()))
+            target.wait_for_function("currentSeries().name==='送信側' && backupStatus.textContent==='データを読み込みました。'")
+            assert target.evaluate("state.favoriteMembers.length===1 && photoDensity.value==='19'")
+            # Old record-only backup still restores and keeps photo preferences.
+            del full["photoSettings"]
+            full["series"][0]["name"]="旧バックアップ"
+            target.locator("#importJson").set_input_files(dict(name="old.json",mimeType="application/json",buffer=json.dumps(full).encode()))
+            target.wait_for_function("currentSeries().name==='旧バックアップ'")
+            assert target.evaluate("photoDensity.value==='19' && document.documentElement.classList.contains('dark')")
             target.reload(wait_until="domcontentloaded")
             assert target.evaluate("state.favoriteMembers.length===1 && document.documentElement.classList.contains('dark') && photoDensity.disabled && photoDensity.value==='19' && localStorage.getItem('nogiPhotoMotion.v1')==='1'")
             other.close()
