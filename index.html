@@ -728,7 +728,7 @@ html.dark{--fav-bg:#362e43;--fav-line:#6a5b7b;--fav-check:#b59bce}
 <dialog id="photoViewer" aria-label="写真だけ表示"><button id="photoExit" type="button" autofocus>閉じる ×</button><button id="photoMotion" type="button">表示切替</button>
 <span id="photoHint">写真をタップして拡大</span>
 <button id="photoZoom" type="button" hidden aria-label="拡大表示を閉じる"><span class="zoom-photo"><canvas></canvas><span class="slide-glints" aria-hidden="true"><span class="fx-shine"></span><span class="fx-frame"><span class="fx-diagonal-band"></span></span></span></span></button></dialog>
-<header><div class="wrap"><div class="app-title-row"><h1>乃木坂46 生写真管理</h1><span class="app-version">ver.76</span></div><p>開封結果を記録して、封入構成・メンバー頻度・同時封入・パック間の類似度を分析。</p></div></header>
+<header><div class="wrap"><div class="app-title-row"><h1>乃木坂46 生写真管理</h1><span class="app-version">ver.77</span></div><p>開封結果を記録して、封入構成・メンバー頻度・同時封入・パック間の類似度を分析。</p></div></header>
 <div class="wrap">
 <nav>
 <button class="active" data-tab="inventory">所持生写真一覧</button><button data-tab="record">開封記録</button><button data-tab="overview">全体分析</button><button data-tab="members">メンバー分析</button><button data-tab="pairs">同時封入分析</button><button data-tab="cover">表紙メンバー分析</button><button data-tab="packs">パック比較</button><button data-tab="settings">設定・データ</button>
@@ -1097,7 +1097,7 @@ renderSeriesOrderSettings();
    clearTimeout(c.sparkTimer);c.sparkTimer=0;c.spark?.remove();c.spark=null;
  }
  function sparkle(c){
-   if(reduced.matches||c.offscreen||!automatic(c.id))return;
+   if(!viewer.open||reduced.matches||c.offscreen||!automatic(c.id))return;
    clearSpark(c);
    const slideshow=c.el.classList.contains("slide-photo");
    const el=c.spark=document.createElement('span');
@@ -1190,15 +1190,20 @@ renderSeriesOrderSettings();
    if(i<0){queue=[];releaseUnused();preload();return null;}
    return queue.splice(i,1)[0];
  }
+ function canvasSize(w,h){
+   const scale=viewer.open?1:Math.min(1,160/Math.max(w,h));
+   return [Math.max(1,Math.round(w*scale)),Math.max(1,Math.round(h*scale))];
+ }
  function paint(c,item){
    const {id,sheet,cell,image}=item, el=c.el;
    c.initialFallback=item.fallback!==undefined;
    c.id=id;el.dataset.slot=id;el.dataset.photo=photoCodes[id];
    if(item.single||item.fallback>=0){
-     el.width=item.single?image.naturalWidth:120;
-     el.height=item.single?image.naturalHeight:Math.round(120*dimensions[id*2+1]/dimensions[id*2]);
+     const w=item.single?image.naturalWidth:120;
+     const h=item.single?image.naturalHeight:Math.round(120*dimensions[id*2+1]/dimensions[id*2]);
+     [el.width,el.height]=canvasSize(w,h);
      const ctx=el.getContext('2d');
-     if(item.single)ctx.drawImage(image,0,0);
+     if(item.single)ctx.drawImage(image,0,0,el.width,el.height);
      else ctx.drawImage(image,item.fallback%4*120,Math.floor(item.fallback/4)*160,119,159,0,0,el.width,el.height);
      el.style.aspectRatio=el.width+'/'+el.height;el.style.width=c.width+'px';return;
    }
@@ -1206,9 +1211,10 @@ renderSeriesOrderSettings();
    const x=j<0?cell%4*320:j%5*256;
    const y=j<0?Math.floor(cell/4)*224:Math.ceil(n/4)*224+Math.floor(j/5)*368;
    const w=dimensions[id*2],h=dimensions[id*2+1],scale=Math.min((j<0?320:256)/w,(j<0?224:368)/h);
-   el.width=Math.round(w*scale);el.height=Math.round(h*scale);
+   const sw=Math.round(w*scale),sh=Math.round(h*scale);
+   [el.width,el.height]=canvasSize(sw,sh);
    el.style.aspectRatio=w+' / '+h;
-   el.getContext('2d').drawImage(image,x,y,el.width,el.height,0,0,el.width,el.height);
+   el.getContext('2d').drawImage(image,x,y,sw,sh,0,0,el.width,el.height);
    el.style.width=c.width+'px';
  }
  function depthScale(d){return .24+2.35*Math.pow(Math.max(0,d),2);}
