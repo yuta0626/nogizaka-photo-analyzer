@@ -8,6 +8,63 @@ from playwright.sync_api import sync_playwright
 class Handler(SimpleHTTPRequestHandler):
     def log_message(self,*args): pass
 
+# Counts explicit ownership of decoded sources, not Safari's internal RAM or GPU allocation.
+TRACK_IMAGES = """()=>{
+  const Native=window.Image, desc=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');
+  const held=new Map(),peak={sheet:0,hd:0,replacement:0};
+  let serial=0;
+  window.Image=function(...args){
+    const image=new Native(...args),id=++serial,remove=image.removeAttribute;
+    Object.defineProperty(image,'src',{get(){return desc.get.call(this)},set(v){
+      const type=String(v).startsWith('blob:')?'hd':String(v).includes('p60/')?'sheet':String(v).includes('replacements66/')?'replacement':null;
+      if(type){held.set(id,type);peak[type]=Math.max(peak[type],[...held.values()].filter(x=>x===type).length);}
+      else held.delete(id);
+      desc.set.call(this,v);
+    }});
+    image.removeAttribute=function(name){if(name==='src')held.delete(id);return remove.call(this,name)};
+    return image;
+  };
+  window.Image.prototype=Native.prototype;
+  window.photoTestStats=()=>({peak:{...peak},active:[...held.values()]});
+}"""
+
+def stress(page,engine):
+    page.emulate_media(reduced_motion="no-preference")
+    page.evaluate("window.lifeMark=123")
+    page.wait_for_function("document.querySelector('#photoLayer canvas')?.width>120",timeout=30000)
+    # Run real animation while staying on the same document; then retain only old canvases to test explicit release.
+    page.wait_for_timeout(20000)
+    page.evaluate("window.oldCanvases=[...document.querySelectorAll('#photoLayer canvas')];showPhotos.click()")
+    assert page.evaluate("oldCanvases.length>0 && oldCanvases.every(c=>c.width===0&&c.height===0)")
+    page.evaluate("window.oldCanvases=[]")
+    for _ in range(6):
+        page.wait_for_function("document.querySelector('#photoLayer canvas')?.width>120",timeout=30000)
+        mode=page.locator('#photoMotion').get_attribute('title')
+        if mode!='スライドショー':
+            # Include rapid cancellation and completed full-resolution zoom.
+            page.locator('#photoLayer canvas').first.evaluate('(c)=>c.click()')
+            page.wait_for_function("!photoZoom.hasAttribute('data-hd-loading')",timeout=20000)
+            assert page.locator('#photoZoom canvas').evaluate('(c)=>c.width>120')
+            page.evaluate("photoZoom.click()")
+            assert page.locator('#photoZoom canvas').evaluate('(c)=>c.width===0&&c.height===0')
+            page.locator('#photoLayer canvas').first.evaluate('(c)=>{c.click();photoZoom.click()}')
+        else:
+            page.wait_for_timeout(24000)
+        page.wait_for_timeout(2500)
+        page.evaluate("window.oldCanvases=[...document.querySelectorAll('#photoLayer canvas')];photoMotion.click()")
+        assert page.evaluate("oldCanvases.every(c=>c.width===0&&c.height===0)")
+        page.evaluate("window.oldCanvases=[]")
+    page.evaluate("photoViewer.close()")
+    page.wait_for_function("!photoViewer.open")
+    page.evaluate("if(photoSwitch.getAttribute('aria-pressed')==='true')photoSwitch.click()")
+    page.wait_for_function("document.querySelectorAll('#photoLayer canvas').length===0 && photoTestStats().active.length===0",timeout=15000)
+    stats=page.evaluate("photoTestStats()")
+    assert stats['peak']['sheet'] <= (2 if engine=='webkit' else 3),stats
+    assert stats['peak']['hd'] <= 1,stats
+    assert page.evaluate("lifeMark===123")
+    print(engine,'continuous real animation >=59s; explicit image ownership and canvas release',stats,flush=True)
+
+
 def main():
     rows=json.loads(Path('photo-manifest.js').read_text().split('const PHOTO_FILES=')[1].rstrip().rstrip(';'))
     server=ThreadingHTTPServer(('127.0.0.1',0),Handler)
@@ -16,6 +73,7 @@ def main():
         for engine,opts in [(p.chromium,{'viewport':{'width':1366,'height':900}}),(p.webkit,dict(p.devices['iPhone 13']))]:
             browser=engine.launch()
             context=browser.new_context(**opts,reduced_motion='reduce')
+            context.add_init_script('('+TRACK_IMAGES+')()')
             page=context.new_page()
             page.goto(f'http://127.0.0.1:{server.server_port}/',wait_until='domcontentloaded')
             page.wait_for_function('navigator.serviceWorker.controller && !offlineSave.disabled',timeout=30000)
@@ -39,8 +97,9 @@ def main():
             assert page.evaluate('''async row=>(await (await (await caches.open('nogi-photo-assets-v1')).match(new URL(row[0],location.href).href+'?nogi_sha='+row[1])).arrayBuffer()).byteLength''',first)==first[2]
             context.set_offline(True)
             page.reload(wait_until='domcontentloaded',timeout=30000)
-            assert page.locator('.app-version').inner_text()=='ver.74'
+            assert page.locator('.app-version').inner_text()=='ver.75'
             assert page.evaluate("currentSeries().name")== 'offline-test'
+            assert page.locator('nav button.active').get_attribute('data-tab')=='settings'
             page.wait_for_function('navigator.serviceWorker.controller && !offlineSave.disabled',timeout=30000)
             # All three kinds, full and partial data, offline.
             result=page.evaluate("""async paths=>{
@@ -64,20 +123,22 @@ def main():
               const r=await fetch('hd60/'+pack+'.bin',{headers:{Range:'bytes='+start+'-'+(start+length-1)}});
               const image=new Image();const url=URL.createObjectURL(await r.blob());
               image.src=url;await image.decode();URL.revokeObjectURL(url);
-              return [image.naturalWidth,image.naturalHeight];
+              const size=[image.naturalWidth,image.naturalHeight];image.removeAttribute('src');return size;
             }''',slot)
             # For a replacement photograph, compare the actual replacement instead.
             if any(r[0]==f'replacements66/{slot}.webp' for r in rows):
-                expected=page.evaluate('''async id=>{const i=new Image();i.src='replacements66/'+id+'.webp';await i.decode();return [i.naturalWidth,i.naturalHeight]}''',slot)
+                expected=page.evaluate('''async id=>{const i=new Image();i.src='replacements66/'+id+'.webp';await i.decode();const size=[i.naturalWidth,i.naturalHeight];i.removeAttribute('src');return size}''',slot)
             assert page.locator('#photoZoom canvas').evaluate('(c)=>[c.width,c.height]')==expected
             assert page.locator('#photoZoom canvas').evaluate('(c)=>c.width>0&&c.getContext("2d").getImageData(c.width/2,c.height/2,1,1).data[3]===255')
             page.evaluate("photoZoom.click();photoViewer.close();document.querySelector('[data-tab=settings]').click()")
+            stress(page,engine.name)
+            page.evaluate("document.querySelector('[data-tab=settings]').click()")
             page.on('dialog',lambda d:d.accept())
             page.locator('#offlineClear').click()
             page.wait_for_function("!offlineSave.disabled && offlineProgress.value===0")
             assert page.evaluate("currentSeries().name")== 'offline-test'
             page.reload(wait_until='domcontentloaded')
-            assert page.locator('.app-version').inner_text()=='ver.74'
+            assert page.locator('.app-version').inner_text()=='ver.75'
             assert page.evaluate("currentSeries().name")== 'offline-test'
             print(engine.name,'offline shell, all',len(rows),'files,',stored['savedBytes'],'bytes, Range, photo rendering and isolated deletion OK',flush=True)
             browser.close()

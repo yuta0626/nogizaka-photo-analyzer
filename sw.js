@@ -1,22 +1,27 @@
-// App shell revision: 74.1 (bump for every app release).
+// App shell revision: 75 (bump for every app release).
 // Cache keys include the Git blob ID so only changed photo packs need downloading.
 importScripts('./photo-manifest.js');
 const SHELL='nogi-photo-shell-v1', PHOTOS='nogi-photo-assets-v1';
 const root=new URL(self.registration.scope), url=p=>new URL(p,root).href;
 const shell=url('index.html'), disabled=url('__photo_cache_disabled__');
 const files=new Map(PHOTO_FILES.map(([path,sha,size])=>[path,{path,sha,size,key:url(path)+'?nogi_sha='+sha}]));
-let generation=0, running=0, waiting=[], pending=new Map(), clearing=false;
+let generation=0, pending=new Map(), clearing=false;
 const delay=ms=>new Promise(r=>setTimeout(r,ms));
-async function limited(fn){
-  if(running>=3)await new Promise(r=>waiting.push(r));else running++;
-  try{return await fn();}finally{const next=waiting.shift();if(next)next();else running--;}
+function limiter(max){
+  let running=0;const waiting=[];
+  return async fn=>{
+    if(running>=max)await new Promise(r=>waiting.push(r));else running++;
+    try{return await fn();}finally{const next=waiting.shift();if(next)next();else running--;}
+  };
 }
-async function network(request, retry=2){
+const limited=limiter(3),limitRange=limiter(2);
+async function network(request, retry=2, consume){
   return limited(async()=>{
     for(let i=0;;i++){
       const controller=new AbortController(), timer=setTimeout(()=>controller.abort(),20000);
       try{
         const response=await fetch(request,{signal:controller.signal});
+        if(response.ok&&consume)return await consume(response);
         if(response.ok||response.status===416||i===retry){
           const body=await response.arrayBuffer();
           const headers=new Headers(response.headers);
@@ -38,25 +43,24 @@ async function valid(body,f){
   return [...new Uint8Array(digest)].map(n=>n.toString(16).padStart(2,'0')).join('')===f.sha;
 }
 async function enabled(){return !clearing&&!(await (await caches.open(SHELL)).match(disabled));}
-async function full(f,repair=false){
+async function full(f,repair=false,wantResponse=true){
   const cache=await caches.open(PHOTOS), old=await cache.match(f.key);
-  if(old&&(!repair||await valid(await old.clone().arrayBuffer(),f)))return old;
-  if(pending.has(f.key))return (await pending.get(f.key)).clone();
+  if(old&&(!repair||await valid(await (wantResponse?old.clone():old).arrayBuffer(),f)))return wantResponse?old:undefined;
+  if(pending.has(f.key)){const result=await pending.get(f.key);return wantResponse?result.clone():undefined;}
   const token=generation;
-  const work=(async()=>{
-    const response=await network(new Request(f.key,{cache:'no-store'}));
-    if(!response.ok)throw Error('HTTP '+response.status);
+  // Keep download, SHA validation and Cache.put within the same bounded job.
+  const work=network(new Request(f.key,{cache:'no-store'}),2,async response=>{
     const body=await response.arrayBuffer();
     if(!await valid(body,f))throw Error('画像の整合性エラー: '+f.path);
     const result=new Response(body,{headers:{'Content-Type':response.headers.get('Content-Type')||'application/octet-stream','Content-Length':String(f.size),'Accept-Ranges':'bytes'}});
     if(token===generation&&await enabled())await cache.put(f.key,result.clone());
     return result;
-  })();
+  }).then(result=>{if(!result.ok)throw Error('HTTP '+result.status);return result;});
   pending.set(f.key,work);
-  try{return (await work).clone();}finally{pending.delete(f.key);}
+  try{const result=await work;return wantResponse?result.clone():undefined;}finally{pending.delete(f.key);}
 }
 async function ranged(response,range){
-  const bytes=await response.arrayBuffer(), size=bytes.byteLength;
+  const bytes=await response.blob(), size=bytes.size;
   const match=/^bytes=(\d*)-(\d*)$/.exec(range);
   let start,end;
   if(match&&(match[1]||match[2])){
@@ -88,7 +92,7 @@ self.addEventListener('fetch',event=>{
   event.respondWith((async()=>{
     const range=req.headers.get('Range');
     const cache=await caches.open(PHOTOS), hit=await cache.match(f.key);
-    if(hit)return range?ranged(hit,range):hit;
+    if(hit)return range?limitRange(()=>ranged(hit,range)):hit;
     // An uncached zoom should not wait for an entire high-resolution pack.
     if(range||!await enabled())return network(req);
     try{return await full(f);}catch(e){return network(req,0);}
@@ -109,7 +113,7 @@ self.addEventListener('message',event=>{
       const {action,path,repair}=event.data||{};let result;
       if(action==='status')result=await status();
       else if(action==='enable'){if(clearing)throw Error('削除中');await (await caches.open(SHELL)).delete(disabled);}
-      else if(action==='save'){if(!files.has(path)||!await enabled())throw Error('保存停止中');await full(files.get(path),repair);}
+      else if(action==='save'){if(!files.has(path)||!await enabled())throw Error('保存停止中');await full(files.get(path),repair,false);}
       else if(action==='prune'){
         const cache=await caches.open(PHOTOS), keys=new Set([...files.values()].map(f=>f.key));
         for(const req of await cache.keys())if(!keys.has(req.url))await cache.delete(req);
