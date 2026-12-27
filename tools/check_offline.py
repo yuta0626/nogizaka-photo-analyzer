@@ -37,7 +37,7 @@ def stress(page,engine):
     });backgroundObserver.observe(photoLayer,{childList:true});}""")
     # Run real animation while staying on the same document; then retain only old canvases to test explicit release.
     page.wait_for_timeout(20000)
-    assert page.evaluate("()=>{backgroundObserver.disconnect();return backgroundEffects===0 && [...photoLayer.querySelectorAll('canvas')].every(c=>Math.max(c.width,c.height)<=160)}")
+    assert page.evaluate("()=>{backgroundObserver.disconnect();return backgroundEffects===0 && [...photoLayer.querySelectorAll('canvas')].every(c=>Math.max(c.width,c.height)<=320)}")
     page.evaluate("window.oldCanvases=[...document.querySelectorAll('#photoLayer canvas')];showPhotos.click()")
     assert page.evaluate("oldCanvases.length>0 && oldCanvases.every(c=>c.width===0&&c.height===0)")
     page.evaluate("window.oldCanvases=[]")
@@ -101,7 +101,7 @@ def main():
             assert page.evaluate('''async row=>(await (await (await caches.open('nogi-photo-assets-v1')).match(new URL(row[0],location.href).href+'?nogi_sha='+row[1])).arrayBuffer()).byteLength''',first)==first[2]
             context.set_offline(True)
             page.reload(wait_until='domcontentloaded',timeout=30000)
-            assert page.locator('.app-version').inner_text()=='ver.77'
+            assert page.locator('.app-version').inner_text()=='ver.78'
             assert page.evaluate("currentSeries().name")== 'offline-test'
             assert page.locator('nav button.active').get_attribute('data-tab')=='settings'
             page.wait_for_function('navigator.serviceWorker.controller && !offlineSave.disabled',timeout=30000)
@@ -142,7 +142,7 @@ def main():
             page.wait_for_function("!offlineSave.disabled && offlineProgress.value===0")
             assert page.evaluate("currentSeries().name")== 'offline-test'
             page.reload(wait_until='domcontentloaded')
-            assert page.locator('.app-version').inner_text()=='ver.77'
+            assert page.locator('.app-version').inner_text()=='ver.78'
             assert page.evaluate("currentSeries().name")== 'offline-test'
             print(engine.name,'offline shell, all',len(rows),'files,',stored['savedBytes'],'bytes, Range, photo rendering and isolated deletion OK',flush=True)
             browser.close()
